@@ -1,8 +1,11 @@
+
 {
   "appId": "com.brandstore.medad",
   "appName": "مِداد PRO",
-  "webDir": "www",
-  "server": { "androidScheme": "https" },
+  "webDir": "../www",
+  "server": {
+    "androidScheme": "https"
+  },
   "plugins": {
     "SplashScreen": {
       "launchShowDuration": 1200,
