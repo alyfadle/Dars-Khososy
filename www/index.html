@@ -2606,6 +2606,14 @@ refreshAll = function() {
   const IDB_NAME = 'medad_v6_idb';
   const IDB_STORE = 'snapshots';
 
+  function hideMedadSplash() {
+    const splash = document.getElementById('medad-splash');
+    if (!splash) return;
+    splash.style.opacity = '0';
+    splash.style.pointerEvents = 'none';
+    setTimeout(() => { if (splash && splash.parentNode) splash.remove(); }, 350);
+  }
+
   function openIDB() {
     return new Promise((resolve, reject) => {
       if (!('indexedDB' in window)) return reject(new Error('no idb'));
@@ -2648,7 +2656,7 @@ refreshAll = function() {
         if (typeof refreshAll === 'function') refreshAll();
         if (typeof toast === 'function') toast('تم استرجاع البيانات تلقائياً من IndexedDB');
       }
-    });
+    }).catch(() => {});
   }
 
   if (typeof db !== 'undefined') {
@@ -2670,7 +2678,6 @@ refreshAll = function() {
     };
   }
 
-  // Discount fields in student form
   const sGroupEl = document.getElementById('s-group');
   if (sGroupEl && !document.getElementById('s-discount-type')) {
     const row = sGroupEl.closest('.row');
@@ -2858,8 +2865,7 @@ refreshAll = function() {
         ])
       );
     }
-    const csv = '﻿' + rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('
-');
+    const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
     a.download = `medad-${kind}-${todayISO()}.csv`;
@@ -2911,12 +2917,15 @@ refreshAll = function() {
     };
   }
 
-  window.addEventListener('load', () => {
-    const splash = document.getElementById('medad-splash');
-    if (splash) {
-      setTimeout(() => { splash.style.opacity = '0'; setTimeout(() => splash.remove(), 480); }, 650);
-    }
-  });
+  if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    setTimeout(hideMedadSplash, 450);
+  } else {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(hideMedadSplash, 450));
+  }
+  window.addEventListener('load', () => setTimeout(hideMedadSplash, 250));
+  window.addEventListener('error', () => setTimeout(hideMedadSplash, 200));
+  window.addEventListener('unhandledrejection', () => setTimeout(hideMedadSplash, 200));
+  setTimeout(hideMedadSplash, 1400);
 
   window.addEventListener('scroll', () => {
     const btn = document.getElementById('scroll-top-btn');
