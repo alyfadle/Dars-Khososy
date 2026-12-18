@@ -28,10 +28,12 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npm install --no-save @capacitor/cli
-          ./node_modules/.bin/cap add android
+          if [ ! -d "android" ]; then
+            ./node_modules/.bin/cap add android
+          fi
           ./node_modules/.bin/cap sync android
 
-      - name: Grant camera permission in AndroidManifest.xml
+      - name: Ensure required permissions in AndroidManifest.xml
         run: |
           MANIFEST="android-wrapper/android/app/src/main/AndroidManifest.xml"
           python3 - <<'EOF'
@@ -39,9 +41,13 @@ jobs:
           p = os.environ["MANIFEST"]
           with open(p, "r", encoding="utf-8") as f:
               s = f.read()
-          perm = '<uses-permission android:name="android.permission.CAMERA" />'
-          if perm not in s:
-              s = s.replace("<application", perm + "\n    <application", 1)
+          perms = [
+              '<uses-permission android:name="android.permission.CAMERA" />',
+              '<uses-permission android:name="android.permission.INTERNET" />',
+          ]
+          for perm in perms:
+              if perm not in s:
+                  s = s.replace("<application", perm + "\n    <application", 1)
           with open(p, "w", encoding="utf-8") as f:
               f.write(s)
           EOF
@@ -52,10 +58,10 @@ jobs:
         working-directory: android-wrapper/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: smart-tutor-pro-v4-debug-apk
+          name: smart-tutor-pro-v4-1-debug-apk
           path: android-wrapper/android/app/build/outputs/apk/debug/app-debug.apk
