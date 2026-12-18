@@ -283,6 +283,146 @@
     .card, .stat-card { border-color: #ccc; background: #fff; color: #000; }
     .qr-slip { break-inside: avoid; page-break-inside: avoid; }
   }
+
+  /* Glass & Transparent Themes */
+  [data-theme="glass-dark"] {
+    --bg: radial-gradient(circle at 15% 15%, rgba(245,185,66,0.18), transparent 42%), radial-gradient(circle at 85% 80%, rgba(56,189,248,0.16), transparent 45%), #050811;
+    --surface: rgba(15, 22, 38, 0.56);
+    --surface2: rgba(25, 37, 62, 0.52);
+    --border: rgba(255, 255, 255, 0.14);
+    --accent: #f5b942;
+    --accent-rgb: 245,185,66;
+    --glass-blur: 18px;
+  }
+  [data-theme="glass-aurora"] {
+    --bg: radial-gradient(circle at 20% 20%, rgba(16,185,129,0.22), transparent 45%), radial-gradient(circle at 80% 30%, rgba(168,85,247,0.22), transparent 45%), #060913;
+    --surface: rgba(12, 20, 36, 0.52);
+    --surface2: rgba(20, 34, 58, 0.48);
+    --border: rgba(167, 243, 208, 0.22);
+    --accent: #34d399;
+    --accent-rgb: 52,211,153;
+    --glass-blur: 20px;
+  }
+  [data-theme="glass-frost"] {
+    --bg: radial-gradient(circle at 10% 10%, rgba(56,189,248,0.26), transparent 45%), radial-gradient(circle at 90% 85%, rgba(232,121,249,0.2), transparent 45%), #07101f;
+    --surface: rgba(255, 255, 255, 0.08);
+    --surface2: rgba(255, 255, 255, 0.13);
+    --border: rgba(255, 255, 255, 0.24);
+    --accent: #7dd3fc;
+    --accent-rgb: 125,211,252;
+    --glass-blur: 24px;
+  }
+  [data-theme="clear-obsidian"] {
+    --bg: linear-gradient(160deg, rgba(15,23,42,0.92), rgba(2,6,23,0.96));
+    --surface: rgba(10, 15, 28, 0.34);
+    --surface2: rgba(18, 27, 48, 0.38);
+    --border: rgba(245, 185, 66, 0.26);
+    --accent: #fbbf24;
+    --accent-rgb: 251,191,36;
+    --glass-blur: 14px;
+  }
+
+  body {
+    background: var(--bg) !important;
+    background-attachment: fixed !important;
+  }
+  .card, .stat-card, .modal, header, nav.bottom-nav, .login-card, .brand-footer {
+    backdrop-filter: blur(var(--glass-blur, 0px));
+    -webkit-backdrop-filter: blur(var(--glass-blur, 0px));
+  }
+
+  /* UI Density, Radius & Button Styles */
+  [data-radius="sharp"] .card, [data-radius="sharp"] .stat-card, [data-radius="sharp"] .btn, [data-radius="sharp"] input, [data-radius="sharp"] select, [data-radius="sharp"] .modal {
+    border-radius: 4px !important;
+  }
+  [data-radius="soft"] .card, [data-radius="soft"] .stat-card, [data-radius="soft"] .btn, [data-radius="soft"] input, [data-radius="soft"] select, [data-radius="soft"] .modal {
+    border-radius: 24px !important;
+  }
+  [data-density="compact"] .card { padding: 12px; margin-bottom: 10px; }
+  [data-density="compact"] th, [data-density="compact"] td { padding: 6px 6px; font-size: 0.8rem; }
+  [data-btnstyle="outline"] .btn { background: transparent !important; color: var(--accent) !important; border: 1.5px solid var(--accent) !important; }
+  [data-btnstyle="pill"] .btn { border-radius: 999px !important; }
+
+  /* Full-visibility Student Cards (No internal scrolling/clipping) */
+  .batch-qr-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+    margin-top: 12px;
+    overflow: visible !important;
+    max-height: none !important;
+  }
+  .qr-slip {
+    background: #fff;
+    color: #0f172a;
+    border: 2px solid #cbd5e1;
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    height: auto !important;
+    min-height: fit-content;
+    overflow: visible !important;
+  }
+  .qr-slip > div { overflow: visible !important; }
+  #student-qr-box {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 12px auto;
+    background: #fff;
+    padding: 16px;
+    border-radius: 14px;
+    width: fit-content;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  #card-modal .modal, #batch-qr-modal .modal {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  #card-modal, #batch-qr-modal {
+    overflow-y: auto;
+    align-items: flex-start;
+    padding-top: 24px;
+    padding-bottom: 32px;
+  }
+
+  /* Settings Accordion Rectangles */
+  .acc-box {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 14px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .acc-header {
+    width: 100%;
+    background: var(--surface2);
+    border: none;
+    color: var(--text);
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.96rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: right;
+  }
+  .acc-header:hover { color: var(--accent); }
+  .acc-arrow { transition: transform 0.2s ease; font-size: 0.85rem; color: var(--accent); }
+  .acc-box.open .acc-arrow { transform: rotate(180deg); }
+  .acc-body {
+    display: none;
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .acc-box.open .acc-body { display: block; }
+
 </style>
 </head>
 <body>
@@ -599,104 +739,176 @@
 
   <!-- SETTINGS & LOGS -->
   <section id="tab-settings" class="tab-view hidden">
-    <!-- 1. Themes -->
-    <div class="card">
-      <h3>🎨 الثيمات والمظهر البصري</h3>
-      <p style="color:var(--muted); font-size:0.8rem; margin-bottom:10px;">اختر هوية لونية قوية وعصرية تميز منصتك وتلفت الأنظار:</p>
-      <div class="theme-grid">
-        <button class="theme-btn" onclick="setTheme('gold')"><span class="theme-swatch" style="background:#f5b942;"></span>ذهبي ملكي</button>
-        <button class="theme-btn" onclick="setTheme('blue')"><span class="theme-swatch" style="background:#38bdf8;"></span>أزرق سايبر</button>
-        <button class="theme-btn" onclick="setTheme('emerald')"><span class="theme-swatch" style="background:#34d399;"></span>زمردي فخم</button>
-        <button class="theme-btn" onclick="setTheme('neon')"><span class="theme-swatch" style="background:#e879f9;"></span>نيون أرجواني</button>
-        <button class="theme-btn" onclick="setTheme('crimson')"><span class="theme-swatch" style="background:#fb7185;"></span>قرمزي ناري</button>
-        <button class="theme-btn" onclick="setTheme('sunset')"><span class="theme-swatch" style="background:#fb923c;"></span>برتقالي غروب</button>
+
+    <!-- 1. Themes (Solid + Glass + Transparent) -->
+    <div class="acc-box open" id="acc-themes">
+      <button class="acc-header" onclick="toggleAccordion('acc-themes')">
+        <span>🎨 الثيمات والألوان والزجاجية والشفافة</span>
+        <span class="acc-arrow">▼</span>
+      </button>
+      <div class="acc-body">
+        <p style="color:var(--muted); font-size:0.8rem; margin-bottom:10px;">ثيمات صلبة + ثيمات زجاجية (Glassmorphism) وشفافة حقيقية:</p>
+        <div class="theme-grid">
+          <button class="theme-btn" onclick="setTheme('gold')"><span class="theme-swatch" style="background:#f5b942;"></span>ذهبي ملكي</button>
+          <button class="theme-btn" onclick="setTheme('blue')"><span class="theme-swatch" style="background:#38bdf8;"></span>أزرق سايبر</button>
+          <button class="theme-btn" onclick="setTheme('emerald')"><span class="theme-swatch" style="background:#34d399;"></span>زمردي فخم</button>
+          <button class="theme-btn" onclick="setTheme('neon')"><span class="theme-swatch" style="background:#e879f9;"></span>نيون أرجواني</button>
+          <button class="theme-btn" onclick="setTheme('crimson')"><span class="theme-swatch" style="background:#fb7185;"></span>قرمزي ناري</button>
+          <button class="theme-btn" onclick="setTheme('sunset')"><span class="theme-swatch" style="background:#fb923c;"></span>برتقالي غروب</button>
+          <button class="theme-btn" onclick="setTheme('glass-dark')"><span class="theme-swatch" style="background:linear-gradient(135deg,#f5b942,#38bdf8);"></span>زجاجي داكن</button>
+          <button class="theme-btn" onclick="setTheme('glass-aurora')"><span class="theme-swatch" style="background:linear-gradient(135deg,#34d399,#a855f7);"></span>زجاجي أورورا</button>
+          <button class="theme-btn" onclick="setTheme('glass-frost')"><span class="theme-swatch" style="background:rgba(255,255,255,0.45);"></span>زجاجي متجمد</button>
+          <button class="theme-btn" onclick="setTheme('clear-obsidian')"><span class="theme-swatch" style="background:rgba(15,23,42,0.35);"></span>شفاف عميق</button>
+        </div>
       </div>
     </div>
 
-    <!-- 2. Identity & Security -->
-    <div class="card admin-only">
-      <h3>🔐 الهوية والأمان وصلاحيات الدخول</h3>
-      <div class="row">
-        <div><label class="fld-lbl">اسم المدرس</label><input type="text" id="set-teacher"></div>
-        <div><label class="fld-lbl">المادة الدراسية / المركز</label><input type="text" id="set-subject"></div>
-        <div><label class="fld-lbl">تغيير PIN المدرس (Admin)</label><input type="text" id="set-admin-pin" placeholder="اتركه فارغاً للإبقاء"></div>
-        <div><label class="fld-lbl">تغيير PIN المساعد</label><input type="text" id="set-assist-pin" placeholder="اتركه فارغاً للإبقاء"></div>
-      </div>
-      <button class="btn btn-sm" onclick="saveSettings()">حفظ بيانات الهوية والأمان</button>
-    </div>
-
-    <!-- 3. Attendance & Billing Rules -->
-    <div class="card admin-only">
-      <h3>📋 تخصيص الحضور والحسابات والاشتراكات</h3>
-      <div class="row">
-        <div>
-          <label class="fld-lbl">فترة منع تكرار مسح QR (بالثواني)</label>
-          <input type="number" id="set-scan-cooldown" min="1" max="60" value="3">
+    <!-- 2. UI Element Customizations -->
+    <div class="acc-box" id="acc-ui">
+      <button class="acc-header" onclick="toggleAccordion('acc-ui')">
+        <span>🧩 تخصيص عناصر الواجهة والكروت والأزرار</span>
+        <span class="acc-arrow">▼</span>
+      </button>
+      <div class="acc-body">
+        <div class="row">
+          <div>
+            <label class="fld-lbl">كثافة الجداول والكروت</label>
+            <select id="set-density" onchange="applyUiPrefs()">
+              <option value="comfortable">مريح (افتراضي)</option>
+              <option value="compact">مضغوط (بيانات أكثر)</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld-lbl">استدارة الحواف</label>
+            <select id="set-radius" onchange="applyUiPrefs()">
+              <option value="rounded">متوسط (افتراضي)</option>
+              <option value="soft">ناعم جداً</option>
+              <option value="sharp">حاد واحترافي</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld-lbl">شكل الأزرار</label>
+            <select id="set-btnstyle" onchange="applyUiPrefs()">
+              <option value="solid">ممتلئ</option>
+              <option value="outline">مفرغ (Outline)</option>
+              <option value="pill">دائري (Pill)</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld-lbl">حجم QR في بطاقة الطالب</label>
+            <select id="set-qr-size" onchange="applyUiPrefs()">
+              <option value="180">متوسط (180px)</option>
+              <option value="220">كبير (220px)</option>
+              <option value="260">واضح للطباعة (260px)</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld-lbl">إظهار توقيع براند ستور</label>
+            <select id="set-show-footer" onchange="applyUiPrefs()">
+              <option value="yes">نعم</option>
+              <option value="no">إخفاء</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld-lbl">أصوات التنبيه (Beep)</label>
+            <select id="set-sound" onchange="applyUiPrefs()">
+              <option value="yes">مفعلة</option>
+              <option value="no">مكتومة</option>
+            </select>
+          </div>
         </div>
-        <div>
-          <label class="fld-lbl">تنبيه اقتراب انتهاء باقة الحصص (عند كم حصة؟)</label>
-          <input type="number" id="set-low-sess" min="0" max="10" value="2">
-        </div>
-        <div>
-          <label class="fld-lbl">تنبيه النسخ الاحتياطي (كل كم يوم؟)</label>
-          <input type="number" id="set-backup-days" min="1" max="30" value="7">
-        </div>
-        <div>
-          <label class="fld-lbl">إظهار الرسوم البيانية المالية في الرئيسية</label>
-          <select id="set-show-chart">
-            <option value="yes">نعم — إظهار الملخص البصري</option>
-            <option value="no">لا — إخفاء لتبسيط الرئيسية</option>
-          </select>
-        </div>
-      </div>
-      <button class="btn btn-sm" onclick="saveSettings()">حفظ قواعد التشغيل</button>
-    </div>
-
-    <!-- 4. WhatsApp Templates -->
-    <div class="card admin-only">
-      <h3>💬 تخصيص قوالب رسائل الواتساب</h3>
-      <div class="row">
-        <div>
-          <label class="fld-lbl">الغياب ({name}, {group}, {date})</label>
-          <input type="text" id="tpl-absent">
-        </div>
-        <div>
-          <label class="fld-lbl">الدفع ({name}, {amount}, {month})</label>
-          <input type="text" id="tpl-payment">
-        </div>
-        <div>
-          <label class="fld-lbl">المتأخرات ({name}, {balance})</label>
-          <input type="text" id="tpl-reminder">
-        </div>
-        <div>
-          <label class="fld-lbl">الامتحان ({name}, {exam}, {score}, {total}, {rank})</label>
-          <input type="text" id="tpl-exam">
-        </div>
-      </div>
-      <button class="btn btn-sm" onclick="saveSettings()">حفظ قوالب الواتساب</button>
-    </div>
-
-    <!-- 5. Backup & Restore -->
-    <div class="card">
-      <h3>💾 النسخ الاحتياطي والاستعادة (JSON)</h3>
-      <p id="last-backup-info" style="color:var(--muted); font-size:0.82rem; margin-bottom:10px;"></p>
-      <div style="display:flex; flex-wrap:wrap; gap:10px;">
-        <button class="btn btn-green" onclick="exportBackup()">⬇️ تصدير نسخة احتياطية</button>
-        <label class="btn btn-blue" style="cursor:pointer;">
-          ⬆️ استعادة نسخة JSON
-          <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
-        </label>
       </div>
     </div>
 
-    <!-- 6. Audit Log -->
-    <div class="card admin-only">
-      <div class="card-head"><h3>🕵️ سجل نشاط النظام والمساعد (Audit Log)</h3><button class="btn btn-sm btn-red" onclick="clearAuditLog()">مسح السجل</button></div>
-      <div id="audit-log-box" style="max-height:220px; overflow-y:auto; font-size:0.82rem;"></div>
+    <!-- 3. Identity & Security -->
+    <div class="acc-box admin-only" id="acc-security">
+      <button class="acc-header" onclick="toggleAccordion('acc-security')">
+        <span>🔐 الهوية والأمان وصلاحيات الدخول</span>
+        <span class="acc-arrow">▼</span>
+      </button>
+      <div class="acc-body">
+        <div class="row">
+          <div><label class="fld-lbl">اسم المدرس</label><input type="text" id="set-teacher"></div>
+          <div><label class="fld-lbl">المادة الدراسية / المركز</label><input type="text" id="set-subject"></div>
+          <div><label class="fld-lbl">تغيير PIN المدرس (Admin)</label><input type="text" id="set-admin-pin" placeholder="اتركه فارغاً للإبقاء"></div>
+          <div><label class="fld-lbl">تغيير PIN المساعد</label><input type="text" id="set-assist-pin" placeholder="اتركه فارغاً للإبقاء"></div>
+        </div>
+        <button class="btn btn-sm" onclick="saveSettings()">حفظ بيانات الهوية والأمان</button>
+      </div>
+    </div>
+
+    <!-- 4. Attendance & Billing Rules -->
+    <div class="acc-box admin-only" id="acc-rules">
+      <button class="acc-header" onclick="toggleAccordion('acc-rules')">
+        <span>📋 قواعد الحضور والحسابات والاشتراكات</span>
+        <span class="acc-arrow">▼</span>
+      </button>
+      <div class="acc-body">
+        <div class="row">
+          <div><label class="fld-lbl">فترة منع تكرار مسح QR (بالثواني)</label><input type="number" id="set-scan-cooldown" min="1" max="60" value="3"></div>
+          <div><label class="fld-lbl">تنبيه اقتراب انتهاء باقة الحصص</label><input type="number" id="set-low-sess" min="0" max="10" value="2"></div>
+          <div><label class="fld-lbl">تنبيه النسخ الاحتياطي (كل كم يوم؟)</label><input type="number" id="set-backup-days" min="1" max="30" value="7"></div>
+          <div>
+            <label class="fld-lbl">إظهار الرسوم البيانية في الرئيسية</label>
+            <select id="set-show-chart">
+              <option value="yes">نعم</option>
+              <option value="no">لا</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-sm" onclick="saveSettings()">حفظ قواعد التشغيل</button>
+      </div>
+    </div>
+
+    <!-- 5. WhatsApp Templates -->
+    <div class="acc-box admin-only" id="acc-wa">
+      <button class="acc-header" onclick="toggleAccordion('acc-wa')">
+        <span>💬 قوالب رسائل الواتساب</span>
+        <span class="acc-arrow">▼</span>
+      </button>
+      <div class="acc-body">
+        <div class="row">
+          <div><label class="fld-lbl">الغياب ({name}, {group}, {date})</label><input type="text" id="tpl-absent"></div>
+          <div><label class="fld-lbl">الدفع ({name}, {amount}, {month})</label><input type="text" id="tpl-payment"></div>
+          <div><label class="fld-lbl">المتأخرات ({name}, {balance})</label><input type="text" id="tpl-reminder"></div>
+          <div><label class="fld-lbl">الامتحان ({name}, {exam}, {score}, {total}, {rank})</label><input type="text" id="tpl-exam"></div>
+        </div>
+        <button class="btn btn-sm" onclick="saveSettings()">حفظ قوالب الواتساب</button>
+      </div>
+    </div>
+
+    <!-- 6. Backup & Restore -->
+    <div class="acc-box" id="acc-backup">
+      <button class="acc-header" onclick="toggleAccordion('acc-backup')">
+        <span>💾 النسخ الاحتياطي والاستعادة (JSON)</span>
+        <span class="acc-arrow">▼</span>
+      </button>
+      <div class="acc-body">
+        <p id="last-backup-info" style="color:var(--muted); font-size:0.82rem; margin-bottom:10px;"></p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <button class="btn btn-green" onclick="exportBackup()">⬇️ تصدير نسخة احتياطية</button>
+          <label class="btn btn-blue" style="cursor:pointer;">
+            ⬆️ استعادة نسخة JSON
+            <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. Audit Log -->
+    <div class="acc-box admin-only" id="acc-audit">
+      <button class="acc-header" onclick="toggleAccordion('acc-audit')">
+        <span>🕵️ سجل نشاط النظام والمساعد (Audit Log)</span>
+        <span class="acc-arrow">▼</span>
+      </button>
+      <div class="acc-body">
+        <div style="margin-bottom:8px;"><button class="btn btn-sm btn-red" onclick="clearAuditLog()">مسح السجل</button></div>
+        <div id="audit-log-box" style="max-height:240px; overflow-y:auto; font-size:0.82rem;"></div>
+      </div>
     </div>
 
     <!-- Brand Store Signature Footer -->
-    <div class="brand-footer">
+    <div class="brand-footer" id="brand-footer">
       <div class="bf-title">تم التصميم بواسطة</div>
       <div class="bf-studio">براند ستور</div>
       <div class="bf-eng">م. علي فضل</div>
@@ -1901,6 +2113,75 @@ refreshAll = function() {
   document.getElementById('fin-log-tbody').innerHTML = logItems.map(i =>
     `<tr><td><span class="tag ${i.cls}">${i.type}</span></td><td>${i.title}</td><td><strong>${i.amount}</strong></td><td>${i.date} ${currentRole==='admin'?(i.kind==='pay'?`<button class="btn btn-sm btn-outline" onclick="openEditPaymentModal('${i.id}')">تعديل</button><button class="btn btn-sm btn-red" onclick="deletePayment('${i.id}')">حذف</button>`:`<button class="btn btn-sm btn-outline" onclick="openEditExpenseModal('${i.id}')">تعديل</button><button class="btn btn-sm btn-red" onclick="deleteExpense('${i.id}')">حذف</button>`):''}</td></tr>`).join('') || '<tr><td colspan="4" style="color:var(--muted)">لا توجد حركات بعد</td></tr>';
 };
+
+
+const _origSwitchTab = switchTab;
+switchTab = function(tab) {
+  _origSwitchTab(tab);
+  try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch { window.scrollTo(0, 0); }
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+};
+
+function toggleAccordion(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('open');
+}
+
+function applyUiPrefs() {
+  const density = document.getElementById('set-density')?.value || db.settings.density || 'comfortable';
+  const radius = document.getElementById('set-radius')?.value || db.settings.radius || 'rounded';
+  const btnstyle = document.getElementById('set-btnstyle')?.value || db.settings.btnstyle || 'solid';
+  const qrSize = Number(document.getElementById('set-qr-size')?.value || db.settings.qrSize || 190);
+  const showFooter = document.getElementById('set-show-footer')?.value || db.settings.showFooter || 'yes';
+  const sound = document.getElementById('set-sound')?.value || db.settings.sound || 'yes';
+
+  db.settings.density = density;
+  db.settings.radius = radius;
+  db.settings.btnstyle = btnstyle;
+  db.settings.qrSize = qrSize;
+  db.settings.showFooter = showFooter;
+  db.settings.sound = sound;
+
+  document.documentElement.setAttribute('data-density', density);
+  document.documentElement.setAttribute('data-radius', radius);
+  document.documentElement.setAttribute('data-btnstyle', btnstyle);
+
+  const footer = document.getElementById('brand-footer');
+  if (footer) footer.classList.toggle('hidden', showFooter === 'no');
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+}
+
+const _origBeep = beep;
+beep = function(type='ok') {
+  if (db.settings && db.settings.sound === 'no') return;
+  _origBeep(type);
+};
+
+const _origShowQrCard = showQrCard;
+showQrCard = function(id) {
+  _origShowQrCard(id);
+  const s = db.students.find(x => x.id === id);
+  if (!s) return;
+  const sz = Number(db.settings.qrSize || 190);
+  const box = document.getElementById('student-qr-box');
+  box.innerHTML = '';
+  new QRCode(box, { text: s.qrCode, width: sz, height: sz });
+  const modal = document.getElementById('card-modal');
+  if (modal) modal.scrollTop = 0;
+};
+
+// Sync UI prefs selects on load
+setTimeout(() => {
+  if (document.getElementById('set-density')) document.getElementById('set-density').value = db.settings.density || 'comfortable';
+  if (document.getElementById('set-radius')) document.getElementById('set-radius').value = db.settings.radius || 'rounded';
+  if (document.getElementById('set-btnstyle')) document.getElementById('set-btnstyle').value = db.settings.btnstyle || 'solid';
+  if (document.getElementById('set-qr-size')) document.getElementById('set-qr-size').value = db.settings.qrSize || 190;
+  if (document.getElementById('set-show-footer')) document.getElementById('set-show-footer').value = db.settings.showFooter || 'yes';
+  if (document.getElementById('set-sound')) document.getElementById('set-sound').value = db.settings.sound || 'yes';
+  applyUiPrefs();
+}, 100);
 
 </script>
 </body>
