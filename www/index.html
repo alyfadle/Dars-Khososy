@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#070b14">
-<title>منصة المدرس الذكية PRO V4 - إدارة الدروس الخصوصية</title>
+<title>مِداد - إدارة الدروس الخصوصية</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -495,7 +495,7 @@
 <div id="login-screen">
   <div class="login-card">
     <div class="logo-circle">🎓</div>
-    <h1>منصة المدرس الذكية PRO V4</h1>
+    <h1>مِداد</h1>
     <p>نظام إدارة الدروس الخصوصية المتكامل (Offline-First)</p>
     <input type="password" id="pin-input" class="pin-input" maxlength="8" placeholder="••••" inputmode="numeric">
     <button class="btn" style="width:100%; padding:13px;" onclick="handleLogin()">دخول للنظام</button>
@@ -509,7 +509,7 @@
 <!-- Header -->
 <header id="app-header" class="hidden">
   <div class="brand">
-    <h2 id="hdr-teacher">منصة المدرس الذكية PRO V4</h2>
+    <h2 id="hdr-teacher">مِداد</h2>
     <span id="hdr-date"></span>
   </div>
   <div class="header-actions">
@@ -2508,5 +2508,85 @@ refreshAll = function() {
 };
 
 </script>
+
+<script>
+// --- مِداد: التنقل بين الصفحات بالسحب يمين وشمال + تأكيد الخروج مرتين ---
+(function initMedadSwipeAndExit() {
+  const TAB_ORDER = ['dashboard', 'students', 'attendance', 'finance', 'exams', 'settings'];
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let lastExitPress = 0;
+
+  function getActiveTabIndex() {
+    const activeBtn = document.querySelector('.nav-btn.active');
+    if (activeBtn && activeBtn.dataset.tab) {
+      return TAB_ORDER.indexOf(activeBtn.dataset.tab);
+    }
+    return 0;
+  }
+
+  document.addEventListener('touchstart', function(e) {
+    if (!currentRole) return;
+    if (e.target.closest('input, textarea, select, .table-wrap, .modal-bg:not(.hidden), .no-swipe')) return;
+    touchStartX = e.changedTouches[0].screenX;
+    touchStartY = e.changedTouches[0].screenY;
+  }, { passive: true });
+
+  document.addEventListener('touchend', function(e) {
+    if (!currentRole || !touchStartX) return;
+    const dx = e.changedTouches[0].screenX - touchStartX;
+    const dy = e.changedTouches[0].screenY - touchStartY;
+    touchStartX = 0;
+    touchStartY = 0;
+
+    if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+
+    const currentIdx = getActiveTabIndex();
+    if (currentIdx === -1) return;
+
+    // في الواجهة العربية RTL: السحب لليسار يذهب للتبويب التالي، ولليمين للسابق
+    const nextIdx = dx < 0 ? currentIdx + 1 : currentIdx - 1;
+    if (nextIdx >= 0 && nextIdx < TAB_ORDER.length && typeof switchTab === 'function') {
+      switchTab(TAB_ORDER[nextIdx]);
+    }
+  }, { passive: true });
+
+  // تأكيد الخروج مرتين عند زر/سحبة الرجوع
+  try { history.pushState({ medadGuard: true }, '', location.href); } catch {}
+  window.addEventListener('popstate', function() {
+    try { history.pushState({ medadGuard: true }, '', location.href); } catch {}
+
+    const openModal = Array.from(document.querySelectorAll('.modal-bg')).find(m => !m.classList.contains('hidden'));
+    if (openModal) {
+      if (openModal.id === 'qr-modal' && typeof closeQrScanner === 'function') closeQrScanner();
+      else openModal.classList.add('hidden');
+      return;
+    }
+
+    const dash = document.getElementById('tab-dashboard');
+    if (dash && dash.classList.contains('hidden') && currentRole) {
+      switchTab('dashboard');
+      toast('اسحب أو اضغط رجوع مرة أخرى للخروج من مِداد');
+      lastExitPress = Date.now();
+      return;
+    }
+
+    const now = Date.now();
+    if (now - lastExitPress < 2400) {
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+        window.Capacitor.Plugins.App.exitApp();
+      } else if (navigator.app && navigator.app.exitApp) {
+        navigator.app.exitApp();
+      } else {
+        toast('تم تأكيد الخروج من مِداد');
+      }
+    } else {
+      lastExitPress = now;
+      toast('اسحب أو اضغط رجوع مرة أخرى لتأكيد الخروج من مِداد');
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
