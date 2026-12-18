@@ -1,6 +1,6 @@
 {
-  "appId": "com.brandstore.smartistutorprov3",
-  "appName": "منصة المدرس الذكية PRO V3",
+  "appId": "com.brandstore.medad",
+  "appName": "مِداد",
   "webDir": "../www",
   "server": {
     "androidScheme": "https"
