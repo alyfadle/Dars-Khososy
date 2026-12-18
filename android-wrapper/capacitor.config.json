@@ -1,0 +1,8 @@
+{
+  "appId": "com.brandstore.smartistutorprov3",
+  "appName": "منصة المدرس الذكية PRO V3",
+  "webDir": "../www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
