@@ -33,16 +33,19 @@ jobs:
       - name: Grant camera permission in AndroidManifest.xml
         run: |
           MANIFEST="android-wrapper/android/app/src/main/AndroidManifest.xml"
-          python3 -c '
-p = "'"$MANIFEST"'"
-with open(p, "r", encoding="utf-8") as f:
-    s = f.read()
-perm = "<uses-permission android:name=\\"android.permission.CAMERA\\" />"
-if perm not in s:
-    s = s.replace("<application", perm + "\\n    <application", 1)
-with open(p, "w", encoding="utf-8") as f:
-    f.write(s)
-'
+          python3 - <<'EOF'
+          import os
+          p = os.environ["MANIFEST"]
+          with open(p, "r", encoding="utf-8") as f:
+              s = f.read()
+          perm = '<uses-permission android:name="android.permission.CAMERA" />'
+          if perm not in s:
+              s = s.replace("<application", perm + "\n    <application", 1)
+          with open(p, "w", encoding="utf-8") as f:
+              f.write(s)
+          EOF
+        env:
+          MANIFEST: android-wrapper/android/app/src/main/AndroidManifest.xml
 
       - name: Build Debug APK
         working-directory: android-wrapper/android
