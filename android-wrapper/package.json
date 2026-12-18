@@ -1,13 +1,20 @@
 {
-  "name": "smart-tutor-pro-v3",
-  "version": "3.0.0",
+  "name": "medad-pro",
+  "version": "1.0.0",
   "private": true,
+  "description": "مِداد PRO - Education and tutoring center management",
   "scripts": {
-    "cap:add:android": "npx cap add android",
-    "cap:sync": "npx cap sync android"
+    "android:add": "cap add android",
+    "sync": "cap sync android",
+    "open:android": "cap open android",
+    "build:web": "node -e \"console.log('Static web app: www/')\""
   },
   "dependencies": {
-    "@capacitor/core": "^6.0.0",
-    "@capacitor/android": "^6.0.0"
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/splash-screen": "^7.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
   }
 }
