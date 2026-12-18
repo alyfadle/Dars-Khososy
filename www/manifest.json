@@ -1,20 +1,11 @@
 {
-  "name": "مِداد",
+  "name": "مِداد - إدارة الدروس الخصوصية",
   "short_name": "مِداد",
-  "description": "نظام إدارة الدروس الخصوصية والحضور والامتحانات والحسابات والواتساب",
-  "lang": "ar",
-  "dir": "rtl",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#070b14",
   "theme_color": "#070b14",
-  "icons": [
-    {
-      "src": "icon.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
+  "dir": "rtl",
+  "lang": "ar"
 }
