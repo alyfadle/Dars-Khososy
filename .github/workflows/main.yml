@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Medad Android APK
 
 on:
   push:
@@ -35,7 +35,6 @@ jobs:
 
       - name: Ensure required permissions in AndroidManifest.xml
         run: |
-          MANIFEST="android-wrapper/android/app/src/main/AndroidManifest.xml"
           python3 - <<'EOF'
           import os
           p = os.environ["MANIFEST"]
@@ -63,5 +62,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: smart-tutor-pro-v4-2-debug-apk
+          name: medad-debug-apk
           path: android-wrapper/android/app/build/outputs/apk/debug/app-debug.apk
