@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 <meta name="theme-color" content="#070b14">
 <title>مِداد - إدارة الدروس الخصوصية</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -499,9 +501,7 @@
     <p>نظام إدارة الدروس الخصوصية المتكامل (Offline-First)</p>
     <input type="password" id="pin-input" class="pin-input" maxlength="8" placeholder="••••" inputmode="numeric">
     <button class="btn" style="width:100%; padding:13px;" onclick="handleLogin()">دخول للنظام</button>
-    <p style="margin-top:16px; font-size:0.78rem; color:var(--muted);">
-      المدرس (Admin): <strong style="color:var(--accent)">1234</strong> &nbsp;|&nbsp; المساعد: <strong style="color:var(--accent)">0000</strong>
-    </p>
+
     <div id="login-err" style="color:var(--red); font-size:0.85rem; margin-top:8px;"></div>
   </div>
 </div>
@@ -1218,15 +1218,8 @@ function defaultDB() {
         exam: 'نتيجة الطالب {name} في امتحان {exam}: {score}/{total} (الترتيب: {rank}).'
       }
     },
-    groups: [
-      { id: 'G1', name: 'ثالثة ثانوي - سبت وتلات', time: '04:00 م', fee: 200, billingType: 'monthly', sessionsCount: 8 },
-      { id: 'G2', name: 'ثانية ثانوي - باقة 8 حصص', time: '06:00 م', fee: 160, billingType: 'session', sessionsCount: 8 }
-    ],
-    students: [
-      { id: 'S1', qrCode: 'STD-1001', name: 'أحمد محمود حسن', phone: '01000000001', groupId: 'G1', balance: 0, remainingSessions: 0, paidMonths: ['ديسمبر'] },
-      { id: 'S2', qrCode: 'STD-1002', name: 'سارة إبراهيم علي', phone: '01000000002', groupId: 'G1', balance: 200, remainingSessions: 0, paidMonths: [] },
-      { id: 'S3', qrCode: 'STD-1003', name: 'يوسف خالد محمد', phone: '01000000003', groupId: 'G2', balance: 0, remainingSessions: 2, paidMonths: [] }
-    ],
+    groups: [],
+    students: [],
     attendance: [], payments: [], expenses: [], exams: [],
     auditLog: [{ time: nowTime(), date: todayISO(), by: 'النظام', action: 'تهيئة منصة المدرس الذكية PRO V4' }]
   };
@@ -2934,5 +2927,6 @@ refreshAll = function() {
 })();
 </script>
 
+<script src="./medad-pro.js"></script>
 </body>
 </html>
