@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="gold">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#070b14">
 <title>منصة المدرس الذكية PRO V4 - إدارة الدروس الخصوصية</title>
@@ -423,6 +423,68 @@
   }
   .acc-box.open .acc-body { display: block; }
 
+
+  /* Safe-area & Header Overflow Fix (PRO V4.2) */
+  html, body {
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+  header {
+    padding-top: calc(10px + env(safe-area-inset-top, 0px)) !important;
+    padding-bottom: 10px !important;
+    padding-left: calc(12px + env(safe-area-inset-left, 0px)) !important;
+    padding-right: calc(12px + env(safe-area-inset-right, 0px)) !important;
+    gap: 8px;
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  .brand {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .brand h2, .brand span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+  }
+  .header-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .role-badge {
+    white-space: nowrap;
+    padding: 4px 8px;
+    font-size: 0.72rem;
+    line-height: 1.2;
+  }
+  .header-actions .btn-sm {
+    white-space: nowrap;
+    padding: 5px 8px;
+    font-size: 0.72rem;
+    line-height: 1.2;
+  }
+  #toast {
+    top: calc(64px + env(safe-area-inset-top, 0px)) !important;
+    max-width: calc(100vw - 24px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  nav.bottom-nav {
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .fab-qr {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  @media (max-width: 480px) {
+    .brand span { display: none; }
+    .brand h2 { font-size: 0.95rem; }
+    .role-badge { max-width: 78px; overflow: hidden; text-overflow: ellipsis; }
+  }
+
 </style>
 </head>
 <body>
@@ -450,11 +512,9 @@
     <h2 id="hdr-teacher">منصة المدرس الذكية PRO V4</h2>
     <span id="hdr-date"></span>
   </div>
-  <div style="display:flex; gap:8px; align-items:center;">
+  <div class="header-actions">
     <span class="role-badge" id="role-badge">المدرس</span>
-    
-    <button class="btn btn-outline btn-sm" onclick="openRoleSwitchModal()" title="تبديل وضع المدرس / المساعد">🔄 تبديل الوضع</button>
-
+    <button class="btn btn-outline btn-sm" onclick="openRoleSwitchModal()" title="تبديل وضع المدرس / المساعد">🔄 تبديل</button>
     <button class="btn btn-outline btn-sm" onclick="logout()">خروج</button>
   </div>
 </header>
@@ -1211,7 +1271,7 @@ function handleLogin() {
   document.getElementById('app-main').classList.remove('hidden');
   document.getElementById('bottom-nav').classList.remove('hidden');
   document.getElementById('fab-qr').classList.remove('hidden');
-  document.getElementById('role-badge').textContent = currentRole === 'admin' ? 'المدرس (Admin)' : 'المساعد';
+  document.getElementById('role-badge').textContent = currentRole === 'admin' ? 'المدرس' : 'المساعد';
   document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', currentRole !== 'admin'));
   document.getElementById('att-date').value = todayISO();
   checkBackupReminder();
@@ -2221,7 +2281,7 @@ function syncRoleVisibility() {
   const isAdmin = currentRole === 'admin';
   document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
   const badge = document.getElementById('role-badge');
-  if (badge) badge.textContent = isAdmin ? 'المدرس (Admin)' : 'المساعد';
+  if (badge) badge.textContent = isAdmin ? 'المدرس' : 'المساعد';
 }
 
 function openRoleSwitchModal() {
