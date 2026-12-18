@@ -1,18 +1,20 @@
 {
   "name": "medad-pro",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "مِداد PRO - Education and tutoring center management",
   "scripts": {
     "android:add": "cap add android",
     "sync": "cap sync android",
     "open:android": "cap open android",
-    "build:web": "node -e \"console.log('Static web app: www/')\""
+    "build:web": "node -e \"console.log('Static web app: www/')\"",
+    "icons": "node generate-icons.cjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
     "@capacitor/core": "^7.4.3",
-    "@capacitor/splash-screen": "^7.0.2"
+    "@capacitor/splash-screen": "^7.0.2",
+    "sharp": "^0.34.3"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3"
