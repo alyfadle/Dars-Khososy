@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="110" fill="#070b14"/>
+  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="#f5b942" stroke-width="8" opacity="0.45"/>
+  <circle cx="256" cy="215" r="95" fill="#162036" stroke="#f5b942" stroke-width="10"/>
+  <text x="256" y="248" font-size="112" text-anchor="middle" fill="#f5b942">🎓</text>
+  <text x="256" y="385" font-family="Arial, sans-serif" font-size="54" font-weight="bold" text-anchor="middle" fill="#f1f5f9">PRO V3</text>
+</svg>
