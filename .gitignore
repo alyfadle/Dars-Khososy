@@ -1,0 +1,5 @@
+node_modules/
+android-wrapper/android/app/build/
+android-wrapper/android/.gradle/
+android-wrapper/android/build/
+.DS_Store
