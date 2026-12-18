@@ -1,48 +1,66 @@
-name: Build Medad V6 Android APK
+
+name: Medad PRO - Android Build
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    name: Build Android APK
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: 22
+          cache: npm
 
-      - name: Setup Java (JDK 21)
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '21'
+          distribution: temurin
+          java-version: '17'
 
-      - name: Prepare Capacitor Android project
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Check Web Files
         run: |
-          mkdir -p android-app/www
-          cp -r www/* android-app/www/
-          cd android-app
-          npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "مِداد" "com.brandstore.medad" --web-dir www
-          npx cap add android
-          if [ -f ../android-wrapper/capacitor.config.json ]; then
-            cp ../android-wrapper/capacitor.config.json capacitor.config.json
+          test -f www/index.html
+          test -f www/manifest.json
+          test -f www/medad-pro.js
+          test -f www/sw.js
+
+      - name: Add Android Platform
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
           fi
-          npx cap sync android
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Build Debug APK
+        run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: medad-v6-debug-apk
-          path: android-app/android/app/build/outputs/apk/debug/app-debug.apk
+          name: Medad-PRO-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
