@@ -3142,44 +3142,117 @@ refreshAll = function() {
     };
   }
 
+  window.renderMedadV8Modules = function() {
+    try {
+      if (typeof db === 'undefined') return;
+      db.branches = Array.isArray(db.branches) && db.branches.length ? db.branches : [{ id:'BR1', name:'الفرع الرئيسي', addr:'اسطنها', mgr:'الإدارة', phone:'' }];
+      db.teachers = Array.isArray(db.teachers) && db.teachers.length ? db.teachers : [{ id:'T1', name: (db.settings && db.settings.teacherName) || 'أ/ علي غصل', subject: (db.settings && db.settings.subject) || 'عام', phone:'', branchId:'BR1', share:'أساسي' }];
+      db.schedules = Array.isArray(db.schedules) ? db.schedules : [];
+      db.homeworks = Array.isArray(db.homeworks) ? db.homeworks : [];
+      db.groups = Array.isArray(db.groups) ? db.groups : [];
+      db.students = Array.isArray(db.students) ? db.students : [];
+      db.attendance = Array.isArray(db.attendance) ? db.attendance : [];
+      db.payments = Array.isArray(db.payments) ? db.payments : [];
+
+      const bOpts = db.branches.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+      const gOpts = db.groups.length
+        ? db.groups.map(g => `<option value="${g.id}">${g.name}</option>`).join('')
+        : '<option value="">لا توجد مجموعات — أضف مجموعة أولاً</option>';
+      const tOpts = db.teachers.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+      const sOpts = db.students.length
+        ? db.students.map(s => `<option value="${s.id}">${s.name} (${s.qrCode || s.id})</option>`).join('')
+        : '<option value="">لا يوجد طلاب مسجلون بعد</option>';
+
+      const setSel = (id, opts) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const cur = el.value;
+        el.innerHTML = opts;
+        if (cur && Array.from(el.options).some(o => o.value === cur)) el.value = cur;
+      };
+
+      setSel('t-branch', bOpts);
+      setSel('sch-group', gOpts);
+      setSel('sch-teacher', tOpts);
+      setSel('hw-group', gOpts);
+      setSel('par-student-sel', sOpts);
+      setSel('wa-center-student', sOpts);
+
+      try { renderParentPortalV8(); } catch {}
+      try {
+        const waTxt = document.getElementById('wa-center-text');
+        if (waTxt && !waTxt.value) fillWaCenterPreview();
+      } catch {}
+
+      const ttb = document.getElementById('teachers-tbody');
+      if (ttb) {
+        ttb.innerHTML = db.teachers.length
+          ? db.teachers.map(t => `<tr><td><strong>${t.name}</strong></td><td>${t.subject||'-'}</td><td>${branchNameV8(t.branchId)}</td><td>${t.phone||'-'}</td><td>${db.groups.length} مجموعة / ${db.students.length} طالب</td><td><button class="btn btn-sm btn-red" onclick="deleteTeacherV8('${t.id}')">حذف</button></td></tr>`).join('')
+          : '<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:14px;">لا يوجد مدرسون — أضف أول مدرس من النموذج أعلاه</td></tr>';
+      }
+
+      const stb = document.getElementById('schedules-tbody');
+      if (stb) {
+        stb.innerHTML = db.schedules.length
+          ? db.schedules.map(sc => `<tr><td>${sc.day}</td><td>${sc.time||'-'}</td><td>${typeof groupName==='function'?groupName(sc.groupId):sc.groupId}</td><td>${teacherNameV8(sc.teacherId)}</td><td>${sc.room||'-'}</td><td><button class="btn btn-sm btn-red" onclick="deleteScheduleV8('${sc.id}')">حذف</button></td></tr>`).join('')
+          : '<tr><td colspan="6" style="color:var(--muted);text-align:center;padding:14px;">لا توجد مواعيد مسجلة بعد — أضف موعداً من النموذج أعلاه</td></tr>';
+      }
+
+      const bl = document.getElementById('branches-list');
+      if (bl) {
+        bl.innerHTML = db.branches.length
+          ? db.branches.map(b => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:8px;flex-wrap:wrap;"><span><strong>${b.name}</strong> — <small style="color:var(--muted)">${b.addr||''} | مسؤول: ${b.mgr||'-'} ${b.phone ? '| '+b.phone : ''}</small></span><button class="btn btn-sm btn-red" onclick="deleteBranchV8('${b.id}')">حذف</button></div>`).join('')
+          : '<p style="color:var(--muted);padding:10px 0;">لا توجد فروع مسجلة بعد</p>';
+      }
+
+      const hl = document.getElementById('homework-list');
+      if (hl) {
+        hl.innerHTML = db.homeworks.length
+          ? db.homeworks.map(h => {
+              const gNm = typeof groupName==='function' ? groupName(h.groupId) : (h.groupId || '');
+              const hwMsg = (typeof formatTpl==='function' ? formatTpl('homework', { name:'الطالب', group:gNm }) : 'واجب منزلي') + ` (${h.title} - تسليم: ${h.due})`;
+              return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:8px;flex-wrap:wrap;"><span><strong>${h.title}</strong> — <small style="color:var(--muted)">${gNm} | تسليم: ${h.due}</small></span><div style="display:flex;gap:6px;"><button class="btn btn-sm btn-green" onclick="sendWhatsApp('', ${JSON.stringify(hwMsg)})">📲 واتساب</button><button class="btn btn-sm btn-red" onclick="deleteHomeworkV8('${h.id}')">حذف</button></div></div>`;
+            }).join('')
+          : '<p style="color:var(--muted);padding:10px 0;">لا توجد واجبات منشورة بعد — انشر أول واجب من النموذج أعلاه</p>';
+      }
+
+      const nm = document.getElementById('set-nav-mode');
+      if (nm && db.settings) nm.value = db.settings.navMode || 'fab';
+      ['teachers','parents','schedules','branches','homework'].forEach(k => {
+        const el = document.getElementById('mod-' + k);
+        if (el) el.value = (db.settings && db.settings.modules && db.settings.modules[k]) || 'yes';
+      });
+    } catch (e) {
+      console.warn('renderMedadV8Modules warning:', e);
+    }
+  };
+
+  // Safe wrapper around refreshAll so an error in older tabs never blanks V8 tabs
   if (typeof refreshAll === 'function') {
     const _rf = refreshAll;
     refreshAll = function() {
-      _rf();
-      const bOpts = (db.branches||[]).map(b => `<option value="${b.id}">${b.name}</option>`).join('');
-      const gOpts = (db.groups||[]).map(g => `<option value="${g.id}">${g.name}</option>`).join('');
-      const tOpts = (db.teachers||[]).map(t => `<option value="${t.id}">${t.name}</option>`).join('');
-      const sOpts = (db.students||[]).map(s => `<option value="${s.id}">${s.name} (${s.qrCode})</option>`).join('');
-
-      const tb = document.getElementById('t-branch'); if (tb) tb.innerHTML = bOpts;
-      const sg = document.getElementById('sch-group'); if (sg) sg.innerHTML = gOpts;
-      const stc = document.getElementById('sch-teacher'); if (stc) stc.innerHTML = tOpts;
-      const hg = document.getElementById('hw-group'); if (hg) hg.innerHTML = gOpts;
-      const ps = document.getElementById('par-student-sel'); if (ps) { const v=ps.value; ps.innerHTML = sOpts; if(v) ps.value=v; renderParentPortalV8(); }
-      const ws = document.getElementById('wa-center-student'); if (ws) { const v=ws.value; ws.innerHTML = sOpts; if(v) ws.value=v; if(!document.getElementById('wa-center-text')?.value) fillWaCenterPreview(); }
-
-      const ttb = document.getElementById('teachers-tbody');
-      if (ttb) ttb.innerHTML = (db.teachers||[]).map(t => `<tr><td><strong>${t.name}</strong></td><td>${t.subject||'-'}</td><td>${branchNameV8(t.branchId)}</td><td>${t.phone||'-'}</td><td>${db.groups.length} مجموعة / ${db.students.length} طالب</td><td><button class="btn btn-sm btn-red" onclick="deleteTeacherV8('${t.id}')">حذف</button></td></tr>`).join('');
-
-      const stb = document.getElementById('schedules-tbody');
-      if (stb) stb.innerHTML = (db.schedules||[]).map(sc => `<tr><td>${sc.day}</td><td>${sc.time||'-'}</td><td>${groupName(sc.groupId)}</td><td>${teacherNameV8(sc.teacherId)}</td><td>${sc.room||'-'}</td><td><button class="btn btn-sm btn-red" onclick="deleteScheduleV8('${sc.id}')">حذف</button></td></tr>`).join('') || '<tr><td colspan="6" style="color:var(--muted)">لا توجد مواعيد مسجلة</td></tr>';
-
-      const bl = document.getElementById('branches-list');
-      if (bl) bl.innerHTML = (db.branches||[]).map(b => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);"><span><strong>${b.name}</strong> — <small style="color:var(--muted)">${b.addr||''} | مسؤول: ${b.mgr||''}</small></span><button class="btn btn-sm btn-red" onclick="deleteBranchV8('${b.id}')">حذف</button></div>`).join('');
-
-      const hl = document.getElementById('homework-list');
-      if (hl) hl.innerHTML = (db.homeworks||[]).map(h => {
-        const hwMsg = formatTpl('homework', { name:'الطالب', group:groupName(h.groupId) }) + ` (${h.title} - تسليم: ${h.due})`;
-        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);gap:8px;flex-wrap:wrap;"><span><strong>${h.title}</strong> — <small style="color:var(--muted)">${groupName(h.groupId)} | تسليم: ${h.due}</small></span><div style="display:flex;gap:6px;"><button class="btn btn-sm btn-green" onclick="sendWhatsApp('', ${JSON.stringify(hwMsg)})">📲 واتساب</button><button class="btn btn-sm btn-red" onclick="deleteHomeworkV8('${h.id}')">حذف</button></div></div>`;
-      }).join('') || '<p style="color:var(--muted)">لا توجد واجبات منشورة</p>';
-
-      const nm = document.getElementById('set-nav-mode'); if (nm) nm.value = db.settings.navMode || 'fab';
-      ['teachers','parents','schedules','branches','homework'].forEach(k => {
-        const el = document.getElementById('mod-' + k);
-        if (el) el.value = (db.settings.modules && db.settings.modules[k]) || 'yes';
-      });
+      try { _rf(); } catch (e) { console.warn('Legacy refreshAll error:', e); }
+      window.renderMedadV8Modules();
     };
   }
+
+  // Also trigger V8 render whenever switching tabs or loading DOM
+  if (typeof switchTab === 'function') {
+    const _sw2 = switchTab;
+    switchTab = function(tab) {
+      try { _sw2(tab); } catch (e) {
+        document.querySelectorAll('.tab-view').forEach(s => s.classList.add('hidden'));
+        const t = document.getElementById('tab-' + tab);
+        if (t) t.classList.remove('hidden');
+      }
+      document.querySelectorAll('.drawer-item').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+      window.renderMedadV8Modules();
+    };
+  }
+
+  window.addEventListener('DOMContentLoaded', () => setTimeout(() => window.renderMedadV8Modules(), 250));
+  window.addEventListener('load', () => setTimeout(() => window.renderMedadV8Modules(), 400));
+  setTimeout(() => window.renderMedadV8Modules(), 600);
 })();
 </script>
 
