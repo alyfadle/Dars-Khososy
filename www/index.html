@@ -1174,7 +1174,56 @@
     </div>
 
     
-  <!-- TEACHERS (Connected to Groups, Branches, Students & Revenue) -->
+    <!-- 8. Menu & Navigation Customizations (Per Section) -->
+    <div class="acc-box" id="acc-menu-prefs">
+      <button class="acc-header" onclick="toggleAccordion('acc-menu-prefs')">
+        <span>🧭 تخصيص القوائم والتنقل (السفلي / العائم / الأقسام)</span>
+        <span class="acc-arrow">▼</span>
+      </button>
+      <div class="acc-body">
+        <div class="row">
+          <div>
+            <label class="fld-lbl">نمط التنقل الرئيسي</label>
+            <select id="set-nav-mode" onchange="applyNavPrefsV8()">
+              <option value="fab">أيقونة عائمة يسار (عمليات سريعة - موصى به)</option>
+              <option value="bottom">شريط سفلي تقليدي</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld-lbl">إظهار قسم المدرسون</label>
+            <select id="mod-teachers" onchange="applyNavPrefsV8()"><option value="yes">مفعل</option><option value="no">مخفي</option></select>
+          </div>
+          <div>
+            <label class="fld-lbl">إظهار بوابة أولياء الأمور</label>
+            <select id="mod-parents" onchange="applyNavPrefsV8()"><option value="yes">مفعل</option><option value="no">مخفي</option></select>
+          </div>
+          <div>
+            <label class="fld-lbl">إظهار الجداول الدراسية</label>
+            <select id="mod-schedules" onchange="applyNavPrefsV8()"><option value="yes">مفعل</option><option value="no">مخفي</option></select>
+          </div>
+          <div>
+            <label class="fld-lbl">إظهار الفروع والمراكز</label>
+            <select id="mod-branches" onchange="applyNavPrefsV8()"><option value="yes">مفعل</option><option value="no">مخفي</option></select>
+          </div>
+          <div>
+            <label class="fld-lbl">إظهار الواجبات والمهام</label>
+            <select id="mod-homework" onchange="applyNavPrefsV8()"><option value="yes">مفعل</option><option value="no">مخفي</option></select>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-green" onclick="applyNavPrefsV8();toast('تم حفظ تخصيصات القوائم')">حفظ تخصيصات القوائم</button>
+      </div>
+    </div>
+
+    <!-- Brand Store Signature Footer -->
+    <div class="brand-footer" id="brand-footer">
+      <div class="bf-title">تم التصميم بواسطة</div>
+      <div class="bf-studio">براند ستور</div>
+      <div class="bf-eng">م. علي فضل</div>
+      <div class="bf-phones">01020242976 - 01145490778</div>
+    </div>
+  </section>
+
+<!-- TEACHERS (Connected to Groups, Branches, Students & Revenue) -->
   <section id="tab-teachers" class="tab-view hidden">
     <div class="card">
       <h3>👨‍🏫 إدارة المدرسين</h3>
@@ -1289,55 +1338,6 @@
     </div>
   </section>
 
-    
-    <!-- 8. Menu & Navigation Customizations (Per Section) -->
-    <div class="acc-box" id="acc-menu-prefs">
-      <button class="acc-header" onclick="toggleAccordion('acc-menu-prefs')">
-        <span>🧭 تخصيص القوائم والتنقل (السفلي / العائم / الأقسام)</span>
-        <span class="acc-arrow">▼</span>
-      </button>
-      <div class="acc-body">
-        <div class="row">
-          <div>
-            <label class="fld-lbl">نمط التنقل الرئيسي</label>
-            <select id="set-nav-mode" onchange="applyNavPrefsV8()">
-              <option value="fab">أيقونة عائمة يسار (عمليات سريعة - موصى به)</option>
-              <option value="bottom">شريط سفلي تقليدي</option>
-            </select>
-          </div>
-          <div>
-            <label class="fld-lbl">إظهار قسم المدرسون</label>
-            <select id="mod-teachers" onchange="applyNavPrefsV8()"><option value="yes">مفعل</option><option value="no">مخفي</option></select>
-          </div>
-          <div>
-            <label class="fld-lbl">إظهار بوابة أولياء الأمور</label>
-            <select id="mod-parents" onchange="applyNavPrefsV8()"><option value="yes">مفعل</option><option value="no">مخفي</option></select>
-          </div>
-          <div>
-            <label class="fld-lbl">إظهار الجداول الدراسية</label>
-            <select id="mod-schedules" onchange="applyNavPrefsV8()"><option value="yes">مفعل</option><option value="no">مخفي</option></select>
-          </div>
-          <div>
-            <label class="fld-lbl">إظهار الفروع والمراكز</label>
-            <select id="mod-branches" onchange="applyNavPrefsV8()"><option value="yes">مفعل</option><option value="no">مخفي</option></select>
-          </div>
-          <div>
-            <label class="fld-lbl">إظهار الواجبات والمهام</label>
-            <select id="mod-homework" onchange="applyNavPrefsV8()"><option value="yes">مفعل</option><option value="no">مخفي</option></select>
-          </div>
-        </div>
-        <button class="btn btn-sm btn-green" onclick="applyNavPrefsV8();toast('تم حفظ تخصيصات القوائم')">حفظ تخصيصات القوائم</button>
-      </div>
-    </div>
-
-    <!-- Brand Store Signature Footer -->
-    <div class="brand-footer" id="brand-footer">
-      <div class="bf-title">تم التصميم بواسطة</div>
-      <div class="bf-studio">براند ستور</div>
-      <div class="bf-eng">م. علي فضل</div>
-      <div class="bf-phones">01020242976 - 01145490778</div>
-    </div>
-  </section>
 
 </div>
 
