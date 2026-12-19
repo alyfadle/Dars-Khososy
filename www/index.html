@@ -486,27 +486,135 @@
   }
 
 
-  /* Phase 2: Sidebar Drawer + New Tabs + Clean Cards */
-  #side-drawer-backdrop {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 90;
+  /* === MEDAD PRO V8 UI OVERHAUL === */
+  /* Header: Full name on its own top row, 3 buttons cleanly below */
+  header#app-header {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) 10px calc(12px + env(safe-area-inset-left, 0px)) !important;
   }
+  header#app-header .brand {
+    width: 100% !important;
+    text-align: center !important;
+  }
+  header#app-header .brand h2 {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+    font-size: 1.15rem !important;
+    line-height: 1.35 !important;
+  }
+  header#app-header .brand span {
+    display: block !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    font-size: 0.78rem !important;
+    color: var(--muted) !important;
+  }
+  header#app-header .header-actions {
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 8px !important;
+  }
+  header#app-header .header-actions .btn-sm,
+  header#app-header .header-actions .role-badge {
+    width: 100% !important;
+    max-width: none !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 7px 6px !important;
+    font-size: 0.78rem !important;
+    border-radius: 10px !important;
+  }
+
+  /* Bottom nav hidden when floating mode is active (default V8) */
+  body.nav-mode-fab nav.bottom-nav {
+    display: none !important;
+  }
+  body.nav-mode-fab {
+    padding-bottom: 28px !important;
+  }
+
+  /* Floating Quick Actions Menu (Bottom-Left) */
+  #fab-dock {
+    position: fixed;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    left: 16px;
+    z-index: 80;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  #fab-main-btn {
+    width: 58px;
+    height: 58px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--accent), #d97706);
+    color: #070b14;
+    border: 2px solid rgba(255,255,255,0.22);
+    font-size: 1.55rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(var(--accent-rgb), 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease;
+  }
+  #fab-main-btn.open { transform: rotate(45deg); }
+  #fab-menu {
+    display: none;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 185px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 10px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.65);
+    backdrop-filter: blur(18px);
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+  #fab-menu.open { display: flex; }
+  .fab-item {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: right;
+  }
+  .fab-item:hover, .fab-item.active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Sidebar Drawer */
+  #side-drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 90; }
   #side-drawer {
-    position: fixed; top: 0; right: 0; bottom: 0; width: 280px; max-width: 84vw;
+    position: fixed; top: 0; right: 0; bottom: 0; width: 286px; max-width: 85vw;
     background: var(--surface); border-left: 1px solid var(--border);
     z-index: 95; padding: 18px 14px; overflow-y: auto;
     box-shadow: -12px 0 36px rgba(0,0,0,0.55);
   }
-  .drawer-brand {
-    border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 12px;
-  }
+  .drawer-brand { border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 12px; }
   .drawer-brand h3 { color: var(--accent); font-size: 1.15rem; font-weight: 900; }
   .drawer-brand small { color: var(--muted); font-size: 0.78rem; }
-  .drawer-section-lbl {
-    color: var(--muted); font-size: 0.72rem; font-weight: 800; margin: 12px 6px 6px;
-  }
+  .drawer-section-lbl { color: var(--muted); font-size: 0.72rem; font-weight: 800; margin: 12px 6px 6px; }
   .drawer-item {
     width: 100%; background: transparent; border: 1px solid transparent; color: var(--text);
-    padding: 10px 12px; border-radius: 11px; font-weight: 800; font-size: 0.88rem;
+    padding: 10px 12px; border-radius: 11px; font-weight: 800; font-size: 0.86rem;
     display: flex; align-items: center; gap: 10px; cursor: pointer; text-align: right; margin-bottom: 4px;
   }
   .drawer-item:hover, .drawer-item.active {
@@ -514,14 +622,15 @@
     border-color: rgba(var(--accent-rgb), 0.35);
     color: var(--accent);
   }
-  .kpi-mini-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px;
-  }
-  .kpi-mini {
-    background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
-  }
+
+  /* KPI mini cards */
+  .kpi-mini-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-top: 10px; }
+  .kpi-mini { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
   .kpi-mini span { color: var(--muted); font-size: 0.76rem; display: block; }
-  .kpi-mini strong { color: var(--accent); font-size: 1.2rem; font-weight: 900; }
+  .kpi-mini strong { color: var(--accent); font-size: 1.18rem; font-weight: 900; }
+
+  /* Hide legacy duplicate fab-qr when using V8 dock */
+  #fab-qr { display: none !important; }
 
 </style>
 </head>
@@ -551,19 +660,19 @@
     <span id="hdr-date"></span>
   </div>
   <div class="header-actions">
-    <span class="role-badge" id="role-badge">المدرس</span>
-    <button class="btn btn-outline btn-sm" onclick="openRoleSwitchModal()" title="تبديل وضع المدرس / المساعد">🔄 تبديل</button>
-    <button class="btn btn-outline btn-sm" onclick="logout()">خروج</button>
+    <button class="btn btn-outline btn-sm" onclick="toggleDrawer()">☰ القائمة</button>
+    <button class="btn btn-outline btn-sm" onclick="openRoleSwitchModal()" title="تبديل وضع المدرس / المساعد">🔄 <span id="role-badge">المدرس</span></button>
+    <button class="btn btn-outline btn-sm" onclick="logout()">🚪 خروج</button>
   </div>
 </header>
 
 
-<!-- Phase 2: Sidebar Drawer -->
+<!-- V8 Sidebar Drawer -->
 <div id="side-drawer-backdrop" class="hidden" onclick="toggleDrawer(false)"></div>
 <aside id="side-drawer" class="hidden" aria-label="القائمة الجانبية">
   <div class="drawer-brand">
-    <h3>مِداد PRO V7</h3>
-    <small id="drawer-sub">قائمة الأقسام الموحدة</small>
+    <h3>مِداد PRO V8</h3>
+    <small>إدارة الدروس الخصوصية والمراكز</small>
   </div>
   <div class="drawer-section-lbl">الأقسام الأساسية</div>
   <button class="drawer-item active" data-tab="dashboard" onclick="switchTab('dashboard');toggleDrawer(false)">🏠 لوحة التحكم</button>
@@ -572,18 +681,39 @@
   <button class="drawer-item" data-tab="finance" onclick="switchTab('finance');toggleDrawer(false)">💰 الحسابات والمالية</button>
   <button class="drawer-item" data-tab="exams" onclick="switchTab('exams');toggleDrawer(false)">📝 الامتحانات</button>
 
-  <div class="drawer-section-lbl">الأقسام الجديدة (المرحلة الثانية)</div>
+  <div class="drawer-section-lbl">الأقسام المتقدمة</div>
   <button class="drawer-item" data-tab="teachers" onclick="switchTab('teachers');toggleDrawer(false)">👨‍🏫 المدرسون</button>
   <button class="drawer-item" data-tab="parents" onclick="switchTab('parents');toggleDrawer(false)">👪 أولياء الأمور</button>
   <button class="drawer-item" data-tab="schedules" onclick="switchTab('schedules');toggleDrawer(false)">📅 الجداول الدراسية</button>
   <button class="drawer-item" data-tab="branches" onclick="switchTab('branches');toggleDrawer(false)">🏢 الفروع والمراكز</button>
   <button class="drawer-item" data-tab="homework" onclick="switchTab('homework');toggleDrawer(false)">📚 الواجبات والمهام</button>
+  <button class="drawer-item" data-tab="whatsapp" onclick="switchTab('whatsapp');toggleDrawer(false)">💬 مركز رسائل واتساب</button>
 
   <div class="drawer-section-lbl">النظام</div>
-  <button class="drawer-item" data-tab="settings" onclick="switchTab('settings');toggleDrawer(false)">⚙️ الإعدادات والنسخ</button>
+  <button class="drawer-item" data-tab="settings" onclick="switchTab('settings');toggleDrawer(false)">⚙️ الإعدادات والتخصيص</button>
   <button class="drawer-item" onclick="toggleDrawer(false);openQrScanner()">📷 مسح QR سريع</button>
-  <button class="drawer-item" onclick="toggleDrawer(false);exportBackup()">💾 تصدير نسخة JSON</button>
+  <button class="drawer-item" onclick="toggleDrawer(false);exportBackup()">💾 نسخة احتياطية JSON</button>
 </aside>
+
+<!-- V8 Floating Left Quick Actions Dock -->
+<div id="fab-dock" class="hidden">
+  <button id="fab-main-btn" onclick="toggleFabMenu()" title="عمليات سريعة">＋</button>
+  <div id="fab-menu">
+    <button class="fab-item" onclick="openQrScanner();toggleFabMenu(false)">📷 مسح QR حضور</button>
+    <button class="fab-item" onclick="switchTab('dashboard');toggleFabMenu(false)">🏠 الرئيسية</button>
+    <button class="fab-item" onclick="switchTab('students');toggleFabMenu(false)">👥 الطلاب والمجموعات</button>
+    <button class="fab-item" onclick="switchTab('attendance');toggleFabMenu(false)">✅ الحضور والغياب</button>
+    <button class="fab-item" onclick="switchTab('finance');toggleFabMenu(false)">💰 الحسابات والتحصيل</button>
+    <button class="fab-item" onclick="switchTab('exams');toggleFabMenu(false)">📝 الامتحانات</button>
+    <button class="fab-item" onclick="switchTab('whatsapp');toggleFabMenu(false)">💬 رسائل واتساب</button>
+    <button class="fab-item" onclick="switchTab('parents');toggleFabMenu(false)">👪 أولياء الأمور</button>
+    <button class="fab-item" onclick="switchTab('teachers');toggleFabMenu(false)">👨‍🏫 المدرسون</button>
+    <button class="fab-item" onclick="switchTab('schedules');toggleFabMenu(false)">📅 الجداول</button>
+    <button class="fab-item" onclick="switchTab('branches');toggleFabMenu(false)">🏢 الفروع</button>
+    <button class="fab-item" onclick="switchTab('homework');toggleFabMenu(false)">📚 الواجبات</button>
+    <button class="fab-item" onclick="switchTab('settings');toggleFabMenu(false)">⚙️ الإعدادات</button>
+  </div>
+</div>
 
 <div class="container hidden" id="app-main">
 
@@ -1044,54 +1174,56 @@
     </div>
 
     
-  <!-- TEACHERS -->
+  <!-- TEACHERS (Connected to Groups, Branches, Students & Revenue) -->
   <section id="tab-teachers" class="tab-view hidden">
     <div class="card">
       <h3>👨‍🏫 إدارة المدرسين</h3>
       <div class="row">
-        <div><label class="fld-lbl">اسم المدرس</label><input type="text" id="t-name" placeholder="مثال: أ/ أحمد علي"></div>
-        <div><label class="fld-lbl">التخصص / المادة</label><input type="text" id="t-subject" placeholder="رياضيات"></div>
+        <div><label class="fld-lbl">اسم المدرس</label><input type="text" id="t-name" placeholder="مثال: أ/ علي غصل"></div>
+        <div><label class="fld-lbl">المادة الدراسية</label><input type="text" id="t-subject" placeholder="رياضيات / فيزياء..."></div>
         <div><label class="fld-lbl">رقم الهاتف</label><input type="tel" id="t-phone" placeholder="01xxxxxxxxx"></div>
-        <div><label class="fld-lbl">نسبة / راتب</label><input type="text" id="t-share" placeholder="60% أو 5000 ج"></div>
+        <div><label class="fld-lbl">الفرع</label><select id="t-branch"></select></div>
+        <div><label class="fld-lbl">نظام الحساب</label><input type="text" id="t-share" placeholder="60% أو 5000 ج"></div>
       </div>
-      <button class="btn btn-green" onclick="addTeacherV7()">+ إضافة مدرس</button>
+      <button class="btn btn-green" onclick="addTeacherV8()">+ حفظ المدرس</button>
     </div>
     <div class="card">
-      <h3>قائمة المدرسين</h3>
-      <div class="table-wrap"><table><thead><tr><th>الاسم</th><th>المادة</th><th>الهاتف</th><th>النسبة/الراتب</th><th>إجراء</th></tr></thead><tbody id="teachers-tbody"></tbody></table></div>
+      <h3>قائمة المدرسين وإحصائياتهم</h3>
+      <div class="table-wrap"><table><thead><tr><th>المدرس</th><th>المادة</th><th>الفرع</th><th>الهاتف</th><th>المجموعات / الطلاب</th><th>إجراء</th></tr></thead><tbody id="teachers-tbody"></tbody></table></div>
     </div>
   </section>
 
-  <!-- PARENTS -->
+  <!-- PARENTS (Connected to Attendance, Payments, Exams, Homeworks & WhatsApp) -->
   <section id="tab-parents" class="tab-view hidden">
     <div class="card">
-      <h3>👪 بوابة أولياء الأمور والمتابعة</h3>
+      <h3>👪 بوابة أولياء الأمور والمتابعة الشاملة</h3>
       <div class="row">
-        <div><label class="fld-lbl">اختر الطالب لمتابعة ولي الأمر</label><select id="par-student-sel" onchange="renderParentPortalV7()"></select></div>
+        <div><label class="fld-lbl">ابحث أو اختر الطالب</label><select id="par-student-sel" onchange="renderParentPortalV8()"></select></div>
       </div>
       <div id="parent-portal-box"></div>
     </div>
   </section>
 
-  <!-- SCHEDULES -->
+  <!-- SCHEDULES (Connected to Groups, Teachers, Branches & Attendance) -->
   <section id="tab-schedules" class="tab-view hidden">
     <div class="card">
       <h3>📅 الجداول الدراسية الأسبوعية</h3>
       <div class="row">
         <div><label class="fld-lbl">اليوم</label><select id="sch-day"><option>السبت</option><option>الأحد</option><option>الاثنين</option><option>الثلاثاء</option><option>الأربعاء</option><option>الخميس</option><option>الجمعة</option></select></div>
         <div><label class="fld-lbl">الوقت</label><input type="text" id="sch-time" placeholder="04:00 م - 06:00 م"></div>
-        <div><label class="fld-lbl">المجموعة / المادة</label><input type="text" id="sch-title" placeholder="3 ثانوي - رياضيات"></div>
-        <div><label class="fld-lbl">القاعة / الفرع</label><input type="text" id="sch-room" placeholder="قاعة 1"></div>
+        <div><label class="fld-lbl">المجموعة</label><select id="sch-group"></select></div>
+        <div><label class="fld-lbl">المدرس</label><select id="sch-teacher"></select></div>
+        <div><label class="fld-lbl">الفرع / القاعة</label><input type="text" id="sch-room" placeholder="قاعة 1 - الرئيسي"></div>
       </div>
-      <button class="btn" onclick="addScheduleV7()">+ إضافة حصة للجدول</button>
+      <button class="btn" onclick="addScheduleV8()">+ إضافة للجدول</button>
     </div>
     <div class="card">
       <h3>الجدول الأسبوعي</h3>
-      <div class="table-wrap"><table><thead><tr><th>اليوم</th><th>الوقت</th><th>المجموعة</th><th>القاعة</th><th>إجراء</th></tr></thead><tbody id="schedules-tbody"></tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>اليوم</th><th>الوقت</th><th>المجموعة</th><th>المدرس</th><th>القاعة</th><th>إجراء</th></tr></thead><tbody id="schedules-tbody"></tbody></table></div>
     </div>
   </section>
 
-  <!-- BRANCHES -->
+  <!-- BRANCHES (Connected to Groups, Students & Totals) -->
   <section id="tab-branches" class="tab-view hidden">
     <div class="card">
       <h3>🏢 إدارة الفروع والمراكز</h3>
@@ -1099,8 +1231,9 @@
         <div><label class="fld-lbl">اسم الفرع</label><input type="text" id="br-name" placeholder="فرع اسطنها الرئيسي"></div>
         <div><label class="fld-lbl">العنوان</label><input type="text" id="br-addr" placeholder="كوبري الخصراوية"></div>
         <div><label class="fld-lbl">المسؤول</label><input type="text" id="br-mgr" placeholder="م. علي فضل"></div>
+        <div><label class="fld-lbl">الهاتف</label><input type="tel" id="br-phone" placeholder="01xxxxxxxxx"></div>
       </div>
-      <button class="btn btn-blue" onclick="addBranchV7()">+ إضافة فرع</button>
+      <button class="btn btn-blue" onclick="addBranchV8()">+ إضافة فرع</button>
     </div>
     <div class="card">
       <h3>الفروع المسجلة</h3>
@@ -1108,22 +1241,94 @@
     </div>
   </section>
 
-  <!-- HOMEWORK -->
+  <!-- HOMEWORK (Connected to Groups, Students & WhatsApp) -->
   <section id="tab-homework" class="tab-view hidden">
     <div class="card">
       <h3>📚 الواجبات والمهام المنزلية</h3>
       <div class="row">
         <div><label class="fld-lbl">المجموعة</label><select id="hw-group"></select></div>
-        <div><label class="fld-lbl">عنوان الواجب</label><input type="text" id="hw-title" placeholder="حل شيت 2"></div>
+        <div><label class="fld-lbl">عنوان الواجب</label><input type="text" id="hw-title" placeholder="حل تمارين الدرس الثاني"></div>
         <div><label class="fld-lbl">آخر موعد للتسليم</label><input type="date" id="hw-due"></div>
       </div>
-      <button class="btn btn-green" onclick="addHomeworkV7()">+ نشر واجب</button>
+      <button class="btn btn-green" onclick="addHomeworkV8()">+ نشر الواجب</button>
     </div>
     <div class="card">
-      <h3>سجل الواجبات</h3>
+      <h3>سجل الواجبات المنشورة</h3>
       <div id="homework-list"></div>
     </div>
   </section>
+
+  <!-- WHATSAPP CENTER (Templates + Preview + Edit + Direct Send) -->
+  <section id="tab-whatsapp" class="tab-view hidden">
+    <div class="card">
+      <h3>💬 مركز رسائل واتساب (قوالب جاهزة قابلة للتعديل والإرسال)</h3>
+      <div class="row">
+        <div>
+          <label class="fld-lbl">اختر القالب الجاهز</label>
+          <select id="wa-center-tpl" onchange="fillWaCenterPreview()">
+            <option value="absent">إشعار غياب</option>
+            <option value="payment">إيصال سداد</option>
+            <option value="reminder">تذكير متأخرات</option>
+            <option value="exam">نتيجة امتحان</option>
+            <option value="homework">إشعار واجب منزلي</option>
+            <option value="welcome">رسالة ترحيب بطالب جديد</option>
+            <option value="schedule">تذكير بموعد الحصة</option>
+          </select>
+        </div>
+        <div>
+          <label class="fld-lbl">اختر الطالب (لملء البيانات تلقائياً)</label>
+          <select id="wa-center-student" onchange="fillWaCenterPreview()"></select>
+        </div>
+      </div>
+      <label class="fld-lbl">نص الرسالة (يمكنك تعديله بحرية قبل الإرسال أو حفظه كقالب)</label>
+      <textarea id="wa-center-text" rows="4" style="margin-bottom:10px;"></textarea>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-green" onclick="sendFromWaCenter()">📲 إرسال عبر واتساب الآن</button>
+        <button class="btn btn-blue" onclick="saveWaCenterTemplate()">💾 حفظ النص كقالب افتراضي</button>
+      </div>
+    </div>
+  </section>
+
+    
+    <!-- 8. Menu & Navigation Customizations (Per Section) -->
+    <div class="acc-box" id="acc-menu-prefs">
+      <button class="acc-header" onclick="toggleAccordion('acc-menu-prefs')">
+        <span>🧭 تخصيص القوائم والتنقل (السفلي / العائم / الأقسام)</span>
+        <span class="acc-arrow">▼</span>
+      </button>
+      <div class="acc-body">
+        <div class="row">
+          <div>
+            <label class="fld-lbl">نمط التنقل الرئيسي</label>
+            <select id="set-nav-mode" onchange="applyNavPrefsV8()">
+              <option value="fab">أيقونة عائمة يسار (عمليات سريعة - موصى به)</option>
+              <option value="bottom">شريط سفلي تقليدي</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld-lbl">إظهار قسم المدرسون</label>
+            <select id="mod-teachers" onchange="applyNavPrefsV8()"><option value="yes">مفعل</option><option value="no">مخفي</option></select>
+          </div>
+          <div>
+            <label class="fld-lbl">إظهار بوابة أولياء الأمور</label>
+            <select id="mod-parents" onchange="applyNavPrefsV8()"><option value="yes">مفعل</option><option value="no">مخفي</option></select>
+          </div>
+          <div>
+            <label class="fld-lbl">إظهار الجداول الدراسية</label>
+            <select id="mod-schedules" onchange="applyNavPrefsV8()"><option value="yes">مفعل</option><option value="no">مخفي</option></select>
+          </div>
+          <div>
+            <label class="fld-lbl">إظهار الفروع والمراكز</label>
+            <select id="mod-branches" onchange="applyNavPrefsV8()"><option value="yes">مفعل</option><option value="no">مخفي</option></select>
+          </div>
+          <div>
+            <label class="fld-lbl">إظهار الواجبات والمهام</label>
+            <select id="mod-homework" onchange="applyNavPrefsV8()"><option value="yes">مفعل</option><option value="no">مخفي</option></select>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-green" onclick="applyNavPrefsV8();toast('تم حفظ تخصيصات القوائم')">حفظ تخصيصات القوائم</button>
+      </div>
+    </div>
 
     <!-- Brand Store Signature Footer -->
     <div class="brand-footer" id="brand-footer">
@@ -2738,251 +2943,241 @@ refreshAll = function() {
 
 
 <script>
-(function medadPhase1And2V7() {
-  const IDB_NAME = 'medad_v7_idb';
+(function medadV8Master() {
+  const IDB_NAME = 'medad_v8_idb';
   const IDB_STORE = 'snapshots';
 
-  // 1. Safe splash dismiss + error guard
-  function hideSplashNow() {
+  // Ensure default splash removal
+  function hideSplashSafe() {
     const s = document.getElementById('medad-splash');
-    if (!s) return;
-    s.style.opacity = '0';
-    s.style.pointerEvents = 'none';
-    setTimeout(() => { if (s && s.parentNode) s.remove(); }, 300);
+    if (s) { s.style.opacity = '0'; s.style.pointerEvents = 'none'; setTimeout(() => s.remove(), 300); }
   }
-  setTimeout(hideSplashNow, 900);
-  window.addEventListener('DOMContentLoaded', () => setTimeout(hideSplashNow, 400));
-  window.addEventListener('load', () => setTimeout(hideSplashNow, 200));
-  window.addEventListener('error', () => setTimeout(hideSplashNow, 150));
-  window.addEventListener('unhandledrejection', () => setTimeout(hideSplashNow, 150));
+  setTimeout(hideSplashSafe, 800);
 
-  // 2. Inject drawer button into header
-  const hdr = document.getElementById('app-header');
-  if (hdr && !document.getElementById('drawer-toggle-btn')) {
-    const btn = document.createElement('button');
-    btn.id = 'drawer-toggle-btn';
-    btn.className = 'btn btn-outline btn-sm';
-    btn.textContent = '☰ القائمة';
-    btn.onclick = () => toggleDrawer();
-    const brand = hdr.querySelector('.brand');
-    if (brand) hdr.prepend(btn);
-  }
-
-  window.toggleDrawer = function(forceState) {
-    const drawer = document.getElementById('side-drawer');
-    const backdrop = document.getElementById('side-drawer-backdrop');
-    if (!drawer || !backdrop) return;
-    const willOpen = typeof forceState === 'boolean' ? forceState : drawer.classList.contains('hidden');
-    drawer.classList.toggle('hidden', !willOpen);
-    backdrop.classList.toggle('hidden', !willOpen);
-  };
-
-  // 3. Extend DB safely (Phase 1 & 2 collections)
+  // Extended templates
   if (typeof db !== 'undefined') {
-    db.teachers = db.teachers || [{ id: 'T1', name: db.settings?.teacherName || 'أ/ علي غصل', subject: db.settings?.subject || 'عام', phone: '', share: 'أساسي' }];
-    db.schedules = db.schedules || [{ id: 'SC1', day: 'السبت', time: '04:00 م', title: 'ثالثة ثانوي', room: 'قاعة 1' }];
-    db.branches = db.branches || [{ id: 'BR1', name: 'الفرع الرئيسي', addr: 'اسطنها', mgr: 'الإدارة' }];
+    db.settings = db.settings || {};
+    db.settings.templates = Object.assign({
+      absent: 'ولي أمر الطالب {name}، نحيطكم علماً بتغيب ابنكم عن حصة {group} اليوم {date}.',
+      payment: 'تم استلام مبلغ {amount} ج.م من الطالب {name} عن {month}. شكراً لكم.',
+      reminder: 'تذكير: يوجد متأخرات مالية بقيمة {balance} ج.م للطالب {name}. يرجى السداد.',
+      exam: 'نتيجة الطالب {name} في امتحان {exam}: {score}/{total} (الترتيب: {rank}).',
+      homework: 'تنبيه واجب منزلي للطالب {name} في مجموعة {group}: يرجى إتمام الواجب وتسليمه في الموعد المحدد.',
+      welcome: 'أهلاً وسهلاً بالطالب {name} في مجموعة {group} — كود الحضور الخاص بك هو {code}.',
+      schedule: 'تذكير بموعد حصة الطالب {name} في مجموعة {group} يوم {date}.'
+    }, db.settings.templates || {});
+    db.settings.navMode = db.settings.navMode || 'fab';
+    db.settings.modules = Object.assign({ teachers:'yes', parents:'yes', schedules:'yes', branches:'yes', homework:'yes' }, db.settings.modules || {});
+    db.branches = db.branches || [{ id:'BR1', name:'الفرع الرئيسي', addr:'اسطنها', mgr:'الإدارة', phone:'' }];
+    db.teachers = db.teachers || [{ id:'T1', name: db.settings.teacherName || 'أ/ علي غصل', subject: db.settings.subject || 'عام', phone:'', branchId:'BR1', share:'أساسي' }];
+    db.schedules = db.schedules || [];
     db.homeworks = db.homeworks || [];
-    db.sessionLogs = db.sessionLogs || [];
-    db.settings.holidays = db.settings.holidays || [];
-    db.settings.thermalWidth = db.settings.thermalWidth || 'none';
-    db.students.forEach(s => {
-      s.balance = Number(s.balance || 0);
-      s.remainingSessions = Number(s.remainingSessions || 0);
-      if (!s.discount) s.discount = { type: 'none', value: 0 };
-    });
   }
 
-  // 4. IndexedDB dual-write + recovery
+  // IndexedDB dual-write
   function openIDB() {
     return new Promise((resolve, reject) => {
-      if (!('indexedDB' in window)) return reject(new Error('no idb'));
+      if (!('indexedDB' in window)) return reject();
       const req = indexedDB.open(IDB_NAME, 1);
-      req.onupgradeneeded = () => {
-        if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE);
-      };
+      req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE); };
       req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
+      req.onerror = () => reject();
     });
   }
-  async function writeIDB(payload) {
+  async function writeIDB(data) {
     try {
       const idb = await openIDB();
-      const tx = idb.transaction(IDB_STORE, 'readwrite');
-      tx.objectStore(IDB_STORE).put({ updatedAt: Date.now(), data: payload }, 'latest');
+      idb.transaction(IDB_STORE, 'readwrite').objectStore(IDB_STORE).put({ updatedAt: Date.now(), data }, 'latest');
     } catch {}
   }
-  async function readIDB() {
-    try {
-      const idb = await openIDB();
-      return await new Promise(resolve => {
-        const tx = idb.transaction(IDB_STORE, 'readonly');
-        const req = tx.objectStore(IDB_STORE).get('latest');
-        req.onsuccess = () => resolve(req.result ? req.result.data : null);
-        req.onerror = () => resolve(null);
-      });
-    } catch { return null; }
+  if (typeof saveDB === 'function') {
+    const _s = saveDB;
+    saveDB = function() { _s(); writeIDB(db); };
   }
 
-  if (typeof saveDB === 'function') {
-    const _origSave = saveDB;
-    saveDB = function() {
-      _origSave();
-      writeIDB(db);
+  // Drawer & Floating Menu controls
+  window.toggleDrawer = function(force) {
+    const d = document.getElementById('side-drawer');
+    const b = document.getElementById('side-drawer-backdrop');
+    if (!d || !b) return;
+    const open = typeof force === 'boolean' ? force : d.classList.contains('hidden');
+    d.classList.toggle('hidden', !open);
+    b.classList.toggle('hidden', !open);
+  };
+  window.toggleFabMenu = function(force) {
+    const m = document.getElementById('fab-menu');
+    const btn = document.getElementById('fab-main-btn');
+    if (!m || !btn) return;
+    const open = typeof force === 'boolean' ? force : !m.classList.contains('open');
+    m.classList.toggle('open', open);
+    btn.classList.toggle('open', open);
+  };
+
+  window.applyNavPrefsV8 = function() {
+    const mode = document.getElementById('set-nav-mode')?.value || db.settings.navMode || 'fab';
+    db.settings.navMode = mode;
+    document.body.classList.toggle('nav-mode-fab', mode === 'fab');
+    ['teachers','parents','schedules','branches','homework'].forEach(k => {
+      const el = document.getElementById('mod-' + k);
+      if (el) db.settings.modules[k] = el.value;
+      const show = db.settings.modules[k] !== 'no';
+      document.querySelectorAll(`[data-tab="${k}"], .fab-item[onclick*="'${k}'"]`).forEach(n => n.classList.toggle('hidden', !show));
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  };
+
+  // Show FAB dock upon login
+  if (typeof handleLogin === 'function') {
+    const _login = handleLogin;
+    handleLogin = function() {
+      _login();
+      if (currentRole) {
+        const dock = document.getElementById('fab-dock');
+        if (dock) dock.classList.remove('hidden');
+        applyNavPrefsV8();
+      }
+    };
+  }
+  if (typeof logout === 'function') {
+    const _logout = logout;
+    logout = function() {
+      _logout();
+      const dock = document.getElementById('fab-dock');
+      if (dock) dock.classList.add('hidden');
+      toggleFabMenu(false);
+      toggleDrawer(false);
     };
   }
 
-  if (typeof db !== 'undefined' && !localStorage.getItem(STORAGE_KEY)) {
-    readIDB().then(snap => {
-      if (snap && Array.isArray(snap.students)) {
-        db = snap;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-        if (typeof refreshAll === 'function') refreshAll();
-      }
-    }).catch(() => {});
-  }
+  // Connected CRUD
+  window.branchNameV8 = id => ((db.branches || []).find(b => b.id === id) || {}).name || 'الرئيسي';
+  window.teacherNameV8 = id => ((db.teachers || []).find(t => t.id === id) || {}).name || '-';
 
-  // 5. Phase 1: Accounting & balance integrity helper
-  window.reconcileBalancesV7 = function() {
-    if (!currentRole || currentRole !== 'admin') return;
-    db.students.forEach(s => {
-      s.balance = Math.max(0, Number(s.balance || 0));
-      s.remainingSessions = Math.max(0, Number(s.remainingSessions || 0));
-    });
-  };
-
-  // 6. Phase 2: CRUD handlers for Teachers, Schedules, Branches, Homework, Parents
-  window.addTeacherV7 = function() {
-    const name = document.getElementById('t-name')?.value.trim();
-    if (!name) return toast('اكتب اسم المدرس');
-    db.teachers.push({
-      id: 'T' + Date.now(),
-      name,
-      subject: document.getElementById('t-subject')?.value.trim() || '',
-      phone: document.getElementById('t-phone')?.value.trim() || '',
-      share: document.getElementById('t-share')?.value.trim() || ''
-    });
-    document.getElementById('t-name').value = '';
-    logAction('إضافة مدرس: ' + name);
-    saveDB(); toast('تمت إضافة المدرس');
-  };
-  window.deleteTeacherV7 = function(id) {
-    db.teachers = db.teachers.filter(t => t.id !== id);
-    saveDB(); toast('تم حذف المدرس');
-  };
-
-  window.addScheduleV7 = function() {
-    const title = document.getElementById('sch-title')?.value.trim();
-    if (!title) return toast('اكتب اسم المجموعة/المادة');
-    db.schedules.push({
-      id: 'SC' + Date.now(),
-      day: document.getElementById('sch-day')?.value || 'السبت',
-      time: document.getElementById('sch-time')?.value.trim() || '',
-      title,
-      room: document.getElementById('sch-room')?.value.trim() || ''
-    });
-    document.getElementById('sch-title').value = '';
-    saveDB(); toast('تمت إضافة الحصة للجدول');
-  };
-  window.deleteScheduleV7 = function(id) {
-    db.schedules = db.schedules.filter(s => s.id !== id);
-    saveDB(); toast('تم حذف الحصة');
-  };
-
-  window.addBranchV7 = function() {
+  window.addBranchV8 = function() {
     const name = document.getElementById('br-name')?.value.trim();
     if (!name) return toast('اكتب اسم الفرع');
-    db.branches.push({
-      id: 'BR' + Date.now(),
-      name,
-      addr: document.getElementById('br-addr')?.value.trim() || '',
-      mgr: document.getElementById('br-mgr')?.value.trim() || ''
-    });
+    db.branches.push({ id:'BR'+Date.now(), name, addr:document.getElementById('br-addr')?.value.trim()||'', mgr:document.getElementById('br-mgr')?.value.trim()||'', phone:document.getElementById('br-phone')?.value.trim()||'' });
     document.getElementById('br-name').value = '';
-    saveDB(); toast('تمت إضافة الفرع');
+    logAction('إضافة فرع: ' + name); saveDB(); toast('تمت إضافة الفرع');
   };
-  window.deleteBranchV7 = function(id) {
-    db.branches = db.branches.filter(b => b.id !== id);
-    saveDB(); toast('تم حذف الفرع');
-  };
+  window.deleteBranchV8 = id => { db.branches = db.branches.filter(b => b.id !== id); saveDB(); toast('تم حذف الفرع'); };
 
-  window.addHomeworkV7 = function() {
+  window.addTeacherV8 = function() {
+    const name = document.getElementById('t-name')?.value.trim();
+    if (!name) return toast('اكتب اسم المدرس');
+    db.teachers.push({ id:'T'+Date.now(), name, subject:document.getElementById('t-subject')?.value.trim()||'', phone:document.getElementById('t-phone')?.value.trim()||'', branchId:document.getElementById('t-branch')?.value||'BR1', share:document.getElementById('t-share')?.value.trim()||'' });
+    document.getElementById('t-name').value = '';
+    logAction('إضافة مدرس: ' + name); saveDB(); toast('تمت إضافة المدرس');
+  };
+  window.deleteTeacherV8 = id => { db.teachers = db.teachers.filter(t => t.id !== id); saveDB(); toast('تم حذف المدرس'); };
+
+  window.addScheduleV8 = function() {
+    const gid = document.getElementById('sch-group')?.value || '';
+    if (!gid) return toast('اختر مجموعة');
+    db.schedules.push({ id:'SC'+Date.now(), day:document.getElementById('sch-day')?.value||'السبت', time:document.getElementById('sch-time')?.value.trim()||'', groupId:gid, teacherId:document.getElementById('sch-teacher')?.value||'', room:document.getElementById('sch-room')?.value.trim()||'' });
+    logAction('إضافة موعد في الجدول'); saveDB(); toast('تمت إضافة الموعد للجدول');
+  };
+  window.deleteScheduleV8 = id => { db.schedules = db.schedules.filter(s => s.id !== id); saveDB(); toast('تم حذف الموعد'); };
+
+  window.addHomeworkV8 = function() {
     const title = document.getElementById('hw-title')?.value.trim();
     if (!title) return toast('اكتب عنوان الواجب');
-    db.homeworks.unshift({
-      id: 'HW' + Date.now(),
-      groupId: document.getElementById('hw-group')?.value || '',
-      title,
-      due: document.getElementById('hw-due')?.value || todayISO()
-    });
+    db.homeworks.unshift({ id:'HW'+Date.now(), groupId:document.getElementById('hw-group')?.value||'', title, due:document.getElementById('hw-due')?.value||todayISO() });
     document.getElementById('hw-title').value = '';
-    saveDB(); toast('تم نشر الواجب');
+    logAction('نشر واجب: ' + title); saveDB(); toast('تم نشر الواجب');
   };
-  window.deleteHomeworkV7 = function(id) {
-    db.homeworks = db.homeworks.filter(h => h.id !== id);
-    saveDB(); toast('تم حذف الواجب');
-  };
+  window.deleteHomeworkV8 = id => { db.homeworks = db.homeworks.filter(h => h.id !== id); saveDB(); toast('تم حذف الواجب'); };
 
-  window.renderParentPortalV7 = function() {
+  window.renderParentPortalV8 = function() {
     const box = document.getElementById('parent-portal-box');
     const sel = document.getElementById('par-student-sel');
     if (!box || !sel) return;
     const s = db.students.find(x => x.id === sel.value);
-    if (!s) { box.innerHTML = '<p style="color:var(--muted)">لا يوجد طالب محدد</p>'; return; }
-    const attCount = db.attendance.filter(a => a.studentId === s.id && a.status === 'present').length;
-    const paidSum = db.payments.filter(p => p.studentId === s.id).reduce((a,b)=>a+Number(b.amount||0),0);
-    const msg = `متابعة ولي الأمر للطالب ${s.name}: الحضور ${attCount} حصة، المدفوعات ${paidSum} ج، المتأخرات ${s.balance} ج.`;
+    if (!s) { box.innerHTML = '<p style="color:var(--muted)">اختر طالباً لعرض المتابعة</p>'; return; }
+    const att = db.attendance.filter(a => a.studentId === s.id && a.status === 'present').length;
+    const paid = db.payments.filter(p => p.studentId === s.id).reduce((a,b)=>a+Number(b.amount||0),0);
+    const msg = `متابعة ولي الأمر للطالب ${s.name} (${groupName(s.groupId)}): الحضور ${att} حصة، المدفوعات ${paid} ج، المتأخرات ${s.balance} ج.`;
     box.innerHTML = `
       <div class="kpi-mini-grid">
-        <div class="kpi-mini"><span>مرات الحضور</span><strong>${attCount}</strong></div>
-        <div class="kpi-mini"><span>إجمالي المدفوعات</span><strong>${paidSum} ج</strong></div>
-        <div class="kpi-mini"><span>المتأخرات الحالية</span><strong>${s.balance} ج</strong></div>
-        <div class="kpi-mini"><span>الحصص المتبقية</span><strong>${s.remainingSessions || 0}</strong></div>
+        <div class="kpi-mini"><span>مرات الحضور</span><strong>${att}</strong></div>
+        <div class="kpi-mini"><span>المدفوعات</span><strong>${paid} ج</strong></div>
+        <div class="kpi-mini"><span>المتأخرات</span><strong>${s.balance} ج</strong></div>
+        <div class="kpi-mini"><span>الحصص المتبقية</span><strong>${s.remainingSessions||0}</strong></div>
       </div>
       <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-sm btn-green" onclick="sendWhatsApp('${s.phone}', ${JSON.stringify(msg)})">💬 إرسال ملخص واتساب</button>
+        <button class="btn btn-sm btn-green" onclick="sendWhatsApp('${s.phone}', ${JSON.stringify(msg)})">📲 واتساب ولي الأمر</button>
         <button class="btn btn-sm btn-blue" onclick="showReport('${s.id}')">📄 تقرير PDF</button>
-      </div>
-    `;
+      </div>`;
   };
 
-  // Sync drawer active item on switchTab
+  window.fillWaCenterPreview = function() {
+    const tplKey = document.getElementById('wa-center-tpl')?.value || 'absent';
+    const sid = document.getElementById('wa-center-student')?.value;
+    const s = db.students.find(x => x.id === sid) || { name:'الطالب', groupId:'', balance:0, qrCode:'STD-0000' };
+    const text = formatTpl(tplKey, { name:s.name, group:groupName(s.groupId), date:todayISO(), balance:s.balance||0, amount:s.balance||200, month:'الشهر الحالي', exam:'الاختبار', score:'-', total:'50', rank:'-', code:s.qrCode||'STD' });
+    const area = document.getElementById('wa-center-text');
+    if (area) area.value = text;
+  };
+  window.sendFromWaCenter = function() {
+    const sid = document.getElementById('wa-center-student')?.value;
+    const s = db.students.find(x => x.id === sid);
+    const msg = document.getElementById('wa-center-text')?.value.trim() || '';
+    if (!s) return toast('اختر طالباً أولاً');
+    if (!msg) return toast('اكتب نص الرسالة');
+    sendWhatsApp(s.phone, msg);
+  };
+  window.saveWaCenterTemplate = function() {
+    const tplKey = document.getElementById('wa-center-tpl')?.value;
+    const msg = document.getElementById('wa-center-text')?.value.trim();
+    if (!tplKey || !msg) return;
+    db.settings.templates[tplKey] = msg;
+    saveDB(); toast('تم حفظ القالب بنجاح');
+  };
+
   if (typeof switchTab === 'function') {
-    const _origSwitch = switchTab;
+    const _sw = switchTab;
     switchTab = function(tab) {
-      _origSwitch(tab);
-      document.querySelectorAll('.drawer-item').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tab);
-      });
+      _sw(tab);
+      document.querySelectorAll('.drawer-item').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
     };
   }
 
-  // Render Phase 2 sections inside refreshAll
   if (typeof refreshAll === 'function') {
-    const _origRefresh = refreshAll;
+    const _rf = refreshAll;
     refreshAll = function() {
-      _origRefresh();
-      const tt = document.getElementById('teachers-tbody');
-      if (tt) tt.innerHTML = (db.teachers || []).map(t => `<tr><td><strong>${t.name}</strong></td><td>${t.subject||'-'}</td><td>${t.phone||'-'}</td><td>${t.share||'-'}</td><td><button class="btn btn-sm btn-red" onclick="deleteTeacherV7('${t.id}')">حذف</button></td></tr>`).join('');
+      _rf();
+      const bOpts = (db.branches||[]).map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+      const gOpts = (db.groups||[]).map(g => `<option value="${g.id}">${g.name}</option>`).join('');
+      const tOpts = (db.teachers||[]).map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+      const sOpts = (db.students||[]).map(s => `<option value="${s.id}">${s.name} (${s.qrCode})</option>`).join('');
 
-      const st = document.getElementById('schedules-tbody');
-      if (st) st.innerHTML = (db.schedules || []).map(s => `<tr><td>${s.day}</td><td>${s.time||'-'}</td><td>${s.title}</td><td>${s.room||'-'}</td><td><button class="btn btn-sm btn-red" onclick="deleteScheduleV7('${s.id}')">حذف</button></td></tr>`).join('');
+      const tb = document.getElementById('t-branch'); if (tb) tb.innerHTML = bOpts;
+      const sg = document.getElementById('sch-group'); if (sg) sg.innerHTML = gOpts;
+      const stc = document.getElementById('sch-teacher'); if (stc) stc.innerHTML = tOpts;
+      const hg = document.getElementById('hw-group'); if (hg) hg.innerHTML = gOpts;
+      const ps = document.getElementById('par-student-sel'); if (ps) { const v=ps.value; ps.innerHTML = sOpts; if(v) ps.value=v; renderParentPortalV8(); }
+      const ws = document.getElementById('wa-center-student'); if (ws) { const v=ws.value; ws.innerHTML = sOpts; if(v) ws.value=v; if(!document.getElementById('wa-center-text')?.value) fillWaCenterPreview(); }
+
+      const ttb = document.getElementById('teachers-tbody');
+      if (ttb) ttb.innerHTML = (db.teachers||[]).map(t => `<tr><td><strong>${t.name}</strong></td><td>${t.subject||'-'}</td><td>${branchNameV8(t.branchId)}</td><td>${t.phone||'-'}</td><td>${db.groups.length} مجموعة / ${db.students.length} طالب</td><td><button class="btn btn-sm btn-red" onclick="deleteTeacherV8('${t.id}')">حذف</button></td></tr>`).join('');
+
+      const stb = document.getElementById('schedules-tbody');
+      if (stb) stb.innerHTML = (db.schedules||[]).map(sc => `<tr><td>${sc.day}</td><td>${sc.time||'-'}</td><td>${groupName(sc.groupId)}</td><td>${teacherNameV8(sc.teacherId)}</td><td>${sc.room||'-'}</td><td><button class="btn btn-sm btn-red" onclick="deleteScheduleV8('${sc.id}')">حذف</button></td></tr>`).join('') || '<tr><td colspan="6" style="color:var(--muted)">لا توجد مواعيد مسجلة</td></tr>';
 
       const bl = document.getElementById('branches-list');
-      if (bl) bl.innerHTML = (db.branches || []).map(b => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);"><span><strong>${b.name}</strong> — <small style="color:var(--muted)">${b.addr||''} | مسؤول: ${b.mgr||''}</small></span><button class="btn btn-sm btn-red" onclick="deleteBranchV7('${b.id}')">حذف</button></div>`).join('');
+      if (bl) bl.innerHTML = (db.branches||[]).map(b => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);"><span><strong>${b.name}</strong> — <small style="color:var(--muted)">${b.addr||''} | مسؤول: ${b.mgr||''}</small></span><button class="btn btn-sm btn-red" onclick="deleteBranchV8('${b.id}')">حذف</button></div>`).join('');
 
-      const hwg = document.getElementById('hw-group');
-      if (hwg) hwg.innerHTML = db.groups.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
-      const hwl = document.getElementById('homework-list');
-      if (hwl) hwl.innerHTML = (db.homeworks || []).map(h => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);"><span><strong>${h.title}</strong> — <small style="color:var(--muted)">${groupName(h.groupId)} | تسليم: ${h.due}</small></span><button class="btn btn-sm btn-red" onclick="deleteHomeworkV7('${h.id}')">حذف</button></div>`).join('') || '<p style="color:var(--muted)">لا توجد واجبات منشورة</p>';
+      const hl = document.getElementById('homework-list');
+      if (hl) hl.innerHTML = (db.homeworks||[]).map(h => {
+        const hwMsg = formatTpl('homework', { name:'الطالب', group:groupName(h.groupId) }) + ` (${h.title} - تسليم: ${h.due})`;
+        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);gap:8px;flex-wrap:wrap;"><span><strong>${h.title}</strong> — <small style="color:var(--muted)">${groupName(h.groupId)} | تسليم: ${h.due}</small></span><div style="display:flex;gap:6px;"><button class="btn btn-sm btn-green" onclick="sendWhatsApp('', ${JSON.stringify(hwMsg)})">📲 واتساب</button><button class="btn btn-sm btn-red" onclick="deleteHomeworkV8('${h.id}')">حذف</button></div></div>`;
+      }).join('') || '<p style="color:var(--muted)">لا توجد واجبات منشورة</p>';
 
-      const psel = document.getElementById('par-student-sel');
-      if (psel) {
-        const cur = psel.value;
-        psel.innerHTML = db.students.map(s => `<option value="${s.id}">${s.name} (${s.qrCode})</option>`).join('');
-        if (cur) psel.value = cur;
-        renderParentPortalV7();
-      }
+      const nm = document.getElementById('set-nav-mode'); if (nm) nm.value = db.settings.navMode || 'fab';
+      ['teachers','parents','schedules','branches','homework'].forEach(k => {
+        const el = document.getElementById('mod-' + k);
+        if (el) el.value = (db.settings.modules && db.settings.modules[k]) || 'yes';
+      });
     };
   }
 })();
