@@ -22,7 +22,7 @@ jobs:
           cp -r www/* android-app/www/
           cd android-app
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/app
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/app@6
           npx cap init "مِداد" "com.brandstore.medad" --web-dir www
           npx cap add android
           if [ -f ../android-wrapper/capacitor.config.json ]; then
