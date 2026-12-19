@@ -3256,5 +3256,55 @@ refreshAll = function() {
 })();
 </script>
 
+
+<script>
+(function bindCapacitorBackButtonV82() {
+  let lastBack = 0;
+
+  function onBack() {
+    const drawer = document.getElementById('side-drawer');
+    if (drawer && !drawer.classList.contains('hidden') && typeof toggleDrawer === 'function') {
+      toggleDrawer(false);
+      return;
+    }
+    const fabMenu = document.getElementById('fab-menu');
+    if (fabMenu && fabMenu.classList.contains('open') && typeof toggleFabMenu === 'function') {
+      toggleFabMenu(false);
+      return;
+    }
+    const openModal = Array.from(document.querySelectorAll('.modal-bg')).find(m => !m.classList.contains('hidden'));
+    if (openModal) {
+      if (openModal.id === 'qr-modal' && typeof closeQrScanner === 'function') closeQrScanner();
+      else openModal.classList.add('hidden');
+      return;
+    }
+    const dash = document.getElementById('tab-dashboard');
+    if (typeof currentRole !== 'undefined' && currentRole && dash && dash.classList.contains('hidden') && typeof switchTab === 'function') {
+      switchTab('dashboard');
+      return;
+    }
+    const now = Date.now();
+    const AppPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    if (now - lastBack < 2400) {
+      if (AppPlugin && typeof AppPlugin.exitApp === 'function') AppPlugin.exitApp();
+    } else {
+      lastBack = now;
+      if (typeof toast === 'function') toast('اسحب أو اضغط رجوع مرة أخرى لتأكيد الخروج');
+    }
+  }
+
+  document.addEventListener('deviceready', () => {
+    const AppPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    if (AppPlugin && typeof AppPlugin.addListener === 'function') {
+      AppPlugin.addListener('backButton', onBack);
+    }
+  }, false);
+
+  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+    window.Capacitor.Plugins.App.addListener('backButton', onBack);
+  }
+})();
+</script>
+
 </body>
 </html>
