@@ -1,34 +1,23 @@
 {
-  "id": "./",
-  "name": "مِداد PRO - إدارة الدروس والسناتر",
-  "short_name": "مِداد PRO",
-  "description": "نظام متكامل لإدارة المدرسين والطلاب والسناتر والحضور والتحصيل",
+  "name": "مِداد PRO V7 - إدارة الدروس الخصوصية",
+  "short_name": "مِداد",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#070b14",
   "theme_color": "#070b14",
   "dir": "rtl",
   "lang": "ar",
   "icons": [
     {
-      "src": "assets/icons/icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     },
     {
-      "src": "assets/icons/icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "assets/icons/icon-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "type": "image/png"
     }
   ]
 }

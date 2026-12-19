@@ -3,9 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
-<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#070b14">
 <title>مِداد - إدارة الدروس الخصوصية</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -487,6 +485,44 @@
     .role-badge { max-width: 78px; overflow: hidden; text-overflow: ellipsis; }
   }
 
+
+  /* Phase 2: Sidebar Drawer + New Tabs + Clean Cards */
+  #side-drawer-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 90;
+  }
+  #side-drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: 280px; max-width: 84vw;
+    background: var(--surface); border-left: 1px solid var(--border);
+    z-index: 95; padding: 18px 14px; overflow-y: auto;
+    box-shadow: -12px 0 36px rgba(0,0,0,0.55);
+  }
+  .drawer-brand {
+    border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 12px;
+  }
+  .drawer-brand h3 { color: var(--accent); font-size: 1.15rem; font-weight: 900; }
+  .drawer-brand small { color: var(--muted); font-size: 0.78rem; }
+  .drawer-section-lbl {
+    color: var(--muted); font-size: 0.72rem; font-weight: 800; margin: 12px 6px 6px;
+  }
+  .drawer-item {
+    width: 100%; background: transparent; border: 1px solid transparent; color: var(--text);
+    padding: 10px 12px; border-radius: 11px; font-weight: 800; font-size: 0.88rem;
+    display: flex; align-items: center; gap: 10px; cursor: pointer; text-align: right; margin-bottom: 4px;
+  }
+  .drawer-item:hover, .drawer-item.active {
+    background: rgba(var(--accent-rgb), 0.14);
+    border-color: rgba(var(--accent-rgb), 0.35);
+    color: var(--accent);
+  }
+  .kpi-mini-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px;
+  }
+  .kpi-mini {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+  }
+  .kpi-mini span { color: var(--muted); font-size: 0.76rem; display: block; }
+  .kpi-mini strong { color: var(--accent); font-size: 1.2rem; font-weight: 900; }
+
 </style>
 </head>
 <body>
@@ -501,7 +537,9 @@
     <p>نظام إدارة الدروس الخصوصية المتكامل (Offline-First)</p>
     <input type="password" id="pin-input" class="pin-input" maxlength="8" placeholder="••••" inputmode="numeric">
     <button class="btn" style="width:100%; padding:13px;" onclick="handleLogin()">دخول للنظام</button>
-
+    <p style="margin-top:16px; font-size:0.78rem; color:var(--muted);">
+      المدرس (Admin): <strong style="color:var(--accent)">1234</strong> &nbsp;|&nbsp; المساعد: <strong style="color:var(--accent)">0000</strong>
+    </p>
     <div id="login-err" style="color:var(--red); font-size:0.85rem; margin-top:8px;"></div>
   </div>
 </div>
@@ -518,6 +556,34 @@
     <button class="btn btn-outline btn-sm" onclick="logout()">خروج</button>
   </div>
 </header>
+
+
+<!-- Phase 2: Sidebar Drawer -->
+<div id="side-drawer-backdrop" class="hidden" onclick="toggleDrawer(false)"></div>
+<aside id="side-drawer" class="hidden" aria-label="القائمة الجانبية">
+  <div class="drawer-brand">
+    <h3>مِداد PRO V7</h3>
+    <small id="drawer-sub">قائمة الأقسام الموحدة</small>
+  </div>
+  <div class="drawer-section-lbl">الأقسام الأساسية</div>
+  <button class="drawer-item active" data-tab="dashboard" onclick="switchTab('dashboard');toggleDrawer(false)">🏠 لوحة التحكم</button>
+  <button class="drawer-item" data-tab="students" onclick="switchTab('students');toggleDrawer(false)">👥 الطلاب والمجموعات</button>
+  <button class="drawer-item" data-tab="attendance" onclick="switchTab('attendance');toggleDrawer(false)">✅ الحضور والغياب</button>
+  <button class="drawer-item" data-tab="finance" onclick="switchTab('finance');toggleDrawer(false)">💰 الحسابات والمالية</button>
+  <button class="drawer-item" data-tab="exams" onclick="switchTab('exams');toggleDrawer(false)">📝 الامتحانات</button>
+
+  <div class="drawer-section-lbl">الأقسام الجديدة (المرحلة الثانية)</div>
+  <button class="drawer-item" data-tab="teachers" onclick="switchTab('teachers');toggleDrawer(false)">👨‍🏫 المدرسون</button>
+  <button class="drawer-item" data-tab="parents" onclick="switchTab('parents');toggleDrawer(false)">👪 أولياء الأمور</button>
+  <button class="drawer-item" data-tab="schedules" onclick="switchTab('schedules');toggleDrawer(false)">📅 الجداول الدراسية</button>
+  <button class="drawer-item" data-tab="branches" onclick="switchTab('branches');toggleDrawer(false)">🏢 الفروع والمراكز</button>
+  <button class="drawer-item" data-tab="homework" onclick="switchTab('homework');toggleDrawer(false)">📚 الواجبات والمهام</button>
+
+  <div class="drawer-section-lbl">النظام</div>
+  <button class="drawer-item" data-tab="settings" onclick="switchTab('settings');toggleDrawer(false)">⚙️ الإعدادات والنسخ</button>
+  <button class="drawer-item" onclick="toggleDrawer(false);openQrScanner()">📷 مسح QR سريع</button>
+  <button class="drawer-item" onclick="toggleDrawer(false);exportBackup()">💾 تصدير نسخة JSON</button>
+</aside>
 
 <div class="container hidden" id="app-main">
 
@@ -977,6 +1043,88 @@
       </div>
     </div>
 
+    
+  <!-- TEACHERS -->
+  <section id="tab-teachers" class="tab-view hidden">
+    <div class="card">
+      <h3>👨‍🏫 إدارة المدرسين</h3>
+      <div class="row">
+        <div><label class="fld-lbl">اسم المدرس</label><input type="text" id="t-name" placeholder="مثال: أ/ أحمد علي"></div>
+        <div><label class="fld-lbl">التخصص / المادة</label><input type="text" id="t-subject" placeholder="رياضيات"></div>
+        <div><label class="fld-lbl">رقم الهاتف</label><input type="tel" id="t-phone" placeholder="01xxxxxxxxx"></div>
+        <div><label class="fld-lbl">نسبة / راتب</label><input type="text" id="t-share" placeholder="60% أو 5000 ج"></div>
+      </div>
+      <button class="btn btn-green" onclick="addTeacherV7()">+ إضافة مدرس</button>
+    </div>
+    <div class="card">
+      <h3>قائمة المدرسين</h3>
+      <div class="table-wrap"><table><thead><tr><th>الاسم</th><th>المادة</th><th>الهاتف</th><th>النسبة/الراتب</th><th>إجراء</th></tr></thead><tbody id="teachers-tbody"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- PARENTS -->
+  <section id="tab-parents" class="tab-view hidden">
+    <div class="card">
+      <h3>👪 بوابة أولياء الأمور والمتابعة</h3>
+      <div class="row">
+        <div><label class="fld-lbl">اختر الطالب لمتابعة ولي الأمر</label><select id="par-student-sel" onchange="renderParentPortalV7()"></select></div>
+      </div>
+      <div id="parent-portal-box"></div>
+    </div>
+  </section>
+
+  <!-- SCHEDULES -->
+  <section id="tab-schedules" class="tab-view hidden">
+    <div class="card">
+      <h3>📅 الجداول الدراسية الأسبوعية</h3>
+      <div class="row">
+        <div><label class="fld-lbl">اليوم</label><select id="sch-day"><option>السبت</option><option>الأحد</option><option>الاثنين</option><option>الثلاثاء</option><option>الأربعاء</option><option>الخميس</option><option>الجمعة</option></select></div>
+        <div><label class="fld-lbl">الوقت</label><input type="text" id="sch-time" placeholder="04:00 م - 06:00 م"></div>
+        <div><label class="fld-lbl">المجموعة / المادة</label><input type="text" id="sch-title" placeholder="3 ثانوي - رياضيات"></div>
+        <div><label class="fld-lbl">القاعة / الفرع</label><input type="text" id="sch-room" placeholder="قاعة 1"></div>
+      </div>
+      <button class="btn" onclick="addScheduleV7()">+ إضافة حصة للجدول</button>
+    </div>
+    <div class="card">
+      <h3>الجدول الأسبوعي</h3>
+      <div class="table-wrap"><table><thead><tr><th>اليوم</th><th>الوقت</th><th>المجموعة</th><th>القاعة</th><th>إجراء</th></tr></thead><tbody id="schedules-tbody"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- BRANCHES -->
+  <section id="tab-branches" class="tab-view hidden">
+    <div class="card">
+      <h3>🏢 إدارة الفروع والمراكز</h3>
+      <div class="row">
+        <div><label class="fld-lbl">اسم الفرع</label><input type="text" id="br-name" placeholder="فرع اسطنها الرئيسي"></div>
+        <div><label class="fld-lbl">العنوان</label><input type="text" id="br-addr" placeholder="كوبري الخصراوية"></div>
+        <div><label class="fld-lbl">المسؤول</label><input type="text" id="br-mgr" placeholder="م. علي فضل"></div>
+      </div>
+      <button class="btn btn-blue" onclick="addBranchV7()">+ إضافة فرع</button>
+    </div>
+    <div class="card">
+      <h3>الفروع المسجلة</h3>
+      <div id="branches-list"></div>
+    </div>
+  </section>
+
+  <!-- HOMEWORK -->
+  <section id="tab-homework" class="tab-view hidden">
+    <div class="card">
+      <h3>📚 الواجبات والمهام المنزلية</h3>
+      <div class="row">
+        <div><label class="fld-lbl">المجموعة</label><select id="hw-group"></select></div>
+        <div><label class="fld-lbl">عنوان الواجب</label><input type="text" id="hw-title" placeholder="حل شيت 2"></div>
+        <div><label class="fld-lbl">آخر موعد للتسليم</label><input type="date" id="hw-due"></div>
+      </div>
+      <button class="btn btn-green" onclick="addHomeworkV7()">+ نشر واجب</button>
+    </div>
+    <div class="card">
+      <h3>سجل الواجبات</h3>
+      <div id="homework-list"></div>
+    </div>
+  </section>
+
     <!-- Brand Store Signature Footer -->
     <div class="brand-footer" id="brand-footer">
       <div class="bf-title">تم التصميم بواسطة</div>
@@ -1218,8 +1366,15 @@ function defaultDB() {
         exam: 'نتيجة الطالب {name} في امتحان {exam}: {score}/{total} (الترتيب: {rank}).'
       }
     },
-    groups: [],
-    students: [],
+    groups: [
+      { id: 'G1', name: 'ثالثة ثانوي - سبت وتلات', time: '04:00 م', fee: 200, billingType: 'monthly', sessionsCount: 8 },
+      { id: 'G2', name: 'ثانية ثانوي - باقة 8 حصص', time: '06:00 م', fee: 160, billingType: 'session', sessionsCount: 8 }
+    ],
+    students: [
+      { id: 'S1', qrCode: 'STD-1001', name: 'أحمد محمود حسن', phone: '01000000001', groupId: 'G1', balance: 0, remainingSessions: 0, paidMonths: ['ديسمبر'] },
+      { id: 'S2', qrCode: 'STD-1002', name: 'سارة إبراهيم علي', phone: '01000000002', groupId: 'G1', balance: 200, remainingSessions: 0, paidMonths: [] },
+      { id: 'S3', qrCode: 'STD-1003', name: 'يوسف خالد محمد', phone: '01000000003', groupId: 'G2', balance: 0, remainingSessions: 2, paidMonths: [] }
+    ],
     attendance: [], payments: [], expenses: [], exams: [],
     auditLog: [{ time: nowTime(), date: todayISO(), by: 'النظام', action: 'تهيئة منصة المدرس الذكية PRO V4' }]
   };
@@ -2582,57 +2737,85 @@ refreshAll = function() {
 </script>
 
 
-<!-- Medad V6 Upgrade Patch (Applied over Full PRO V4.2) -->
-<div id="medad-splash" style="position:fixed;inset:0;z-index:10000;background:#070b14;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity 0.45s ease;">
-  <div style="width:82px;height:82px;border-radius:22px;background:rgba(245,185,66,0.14);border:1px solid rgba(245,185,66,0.45);display:flex;align-items:center;justify-content:center;font-size:2.6rem;">🎓</div>
-  <div style="color:#f5b942;font-size:1.7rem;font-weight:900;">مِداد V6</div>
-  <div style="color:#94a3b8;font-size:0.85rem;font-weight:700;">جاري التحميل والمزامنة...</div>
-</div>
-
-<button id="scroll-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="للأعلى"
-  style="position:fixed;bottom:calc(76px + env(safe-area-inset-bottom,0px));right:16px;width:44px;height:44px;border-radius:14px;background:var(--surface2);color:var(--accent);border:1px solid var(--border);font-size:1.15rem;z-index:55;cursor:pointer;display:none;">⬆️</button>
-
-<style id="thermal-print-style"></style>
-
 <script>
-(function medadV6FullPatch() {
-  const IDB_NAME = 'medad_v6_idb';
+(function medadPhase1And2V7() {
+  const IDB_NAME = 'medad_v7_idb';
   const IDB_STORE = 'snapshots';
 
-  function hideMedadSplash() {
-    const splash = document.getElementById('medad-splash');
-    if (!splash) return;
-    splash.style.opacity = '0';
-    splash.style.pointerEvents = 'none';
-    setTimeout(() => { if (splash && splash.parentNode) splash.remove(); }, 350);
+  // 1. Safe splash dismiss + error guard
+  function hideSplashNow() {
+    const s = document.getElementById('medad-splash');
+    if (!s) return;
+    s.style.opacity = '0';
+    s.style.pointerEvents = 'none';
+    setTimeout(() => { if (s && s.parentNode) s.remove(); }, 300);
+  }
+  setTimeout(hideSplashNow, 900);
+  window.addEventListener('DOMContentLoaded', () => setTimeout(hideSplashNow, 400));
+  window.addEventListener('load', () => setTimeout(hideSplashNow, 200));
+  window.addEventListener('error', () => setTimeout(hideSplashNow, 150));
+  window.addEventListener('unhandledrejection', () => setTimeout(hideSplashNow, 150));
+
+  // 2. Inject drawer button into header
+  const hdr = document.getElementById('app-header');
+  if (hdr && !document.getElementById('drawer-toggle-btn')) {
+    const btn = document.createElement('button');
+    btn.id = 'drawer-toggle-btn';
+    btn.className = 'btn btn-outline btn-sm';
+    btn.textContent = '☰ القائمة';
+    btn.onclick = () => toggleDrawer();
+    const brand = hdr.querySelector('.brand');
+    if (brand) hdr.prepend(btn);
   }
 
+  window.toggleDrawer = function(forceState) {
+    const drawer = document.getElementById('side-drawer');
+    const backdrop = document.getElementById('side-drawer-backdrop');
+    if (!drawer || !backdrop) return;
+    const willOpen = typeof forceState === 'boolean' ? forceState : drawer.classList.contains('hidden');
+    drawer.classList.toggle('hidden', !willOpen);
+    backdrop.classList.toggle('hidden', !willOpen);
+  };
+
+  // 3. Extend DB safely (Phase 1 & 2 collections)
+  if (typeof db !== 'undefined') {
+    db.teachers = db.teachers || [{ id: 'T1', name: db.settings?.teacherName || 'أ/ علي غصل', subject: db.settings?.subject || 'عام', phone: '', share: 'أساسي' }];
+    db.schedules = db.schedules || [{ id: 'SC1', day: 'السبت', time: '04:00 م', title: 'ثالثة ثانوي', room: 'قاعة 1' }];
+    db.branches = db.branches || [{ id: 'BR1', name: 'الفرع الرئيسي', addr: 'اسطنها', mgr: 'الإدارة' }];
+    db.homeworks = db.homeworks || [];
+    db.sessionLogs = db.sessionLogs || [];
+    db.settings.holidays = db.settings.holidays || [];
+    db.settings.thermalWidth = db.settings.thermalWidth || 'none';
+    db.students.forEach(s => {
+      s.balance = Number(s.balance || 0);
+      s.remainingSessions = Number(s.remainingSessions || 0);
+      if (!s.discount) s.discount = { type: 'none', value: 0 };
+    });
+  }
+
+  // 4. IndexedDB dual-write + recovery
   function openIDB() {
     return new Promise((resolve, reject) => {
       if (!('indexedDB' in window)) return reject(new Error('no idb'));
       const req = indexedDB.open(IDB_NAME, 1);
       req.onupgradeneeded = () => {
-        if (!req.result.objectStoreNames.contains(IDB_STORE)) {
-          req.result.createObjectStore(IDB_STORE);
-        }
+        if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE);
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
     });
   }
-
-  async function saveToIDB(data) {
+  async function writeIDB(payload) {
     try {
       const idb = await openIDB();
       const tx = idb.transaction(IDB_STORE, 'readwrite');
-      tx.objectStore(IDB_STORE).put({ updatedAt: Date.now(), data }, 'latest');
+      tx.objectStore(IDB_STORE).put({ updatedAt: Date.now(), data: payload }, 'latest');
     } catch {}
   }
-
-  async function loadFromIDB() {
+  async function readIDB() {
     try {
       const idb = await openIDB();
-      return await new Promise((resolve) => {
+      return await new Promise(resolve => {
         const tx = idb.transaction(IDB_STORE, 'readonly');
         const req = tx.objectStore(IDB_STORE).get('latest');
         req.onsuccess = () => resolve(req.result ? req.result.data : null);
@@ -2641,292 +2824,169 @@ refreshAll = function() {
     } catch { return null; }
   }
 
+  if (typeof saveDB === 'function') {
+    const _origSave = saveDB;
+    saveDB = function() {
+      _origSave();
+      writeIDB(db);
+    };
+  }
+
   if (typeof db !== 'undefined' && !localStorage.getItem(STORAGE_KEY)) {
-    loadFromIDB().then((snap) => {
+    readIDB().then(snap => {
       if (snap && Array.isArray(snap.students)) {
         db = snap;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
         if (typeof refreshAll === 'function') refreshAll();
-        if (typeof toast === 'function') toast('تم استرجاع البيانات تلقائياً من IndexedDB');
       }
     }).catch(() => {});
   }
 
-  if (typeof db !== 'undefined') {
-    db.sessionLogs = db.sessionLogs || [];
-    db.settings = db.settings || {};
-    db.settings.workDays = db.settings.workDays || [6, 0, 1, 2, 3, 4];
-    db.settings.holidays = db.settings.holidays || [];
-    db.settings.thermalWidth = db.settings.thermalWidth || 'none';
-    db.students.forEach((s) => {
-      if (!s.discount) s.discount = { type: 'none', value: 0 };
+  // 5. Phase 1: Accounting & balance integrity helper
+  window.reconcileBalancesV7 = function() {
+    if (!currentRole || currentRole !== 'admin') return;
+    db.students.forEach(s => {
+      s.balance = Math.max(0, Number(s.balance || 0));
+      s.remainingSessions = Math.max(0, Number(s.remainingSessions || 0));
     });
-  }
+  };
 
-  if (typeof saveDB === 'function') {
-    const _origSaveDB = saveDB;
-    saveDB = function() {
-      _origSaveDB();
-      saveToIDB(db);
-    };
-  }
+  // 6. Phase 2: CRUD handlers for Teachers, Schedules, Branches, Homework, Parents
+  window.addTeacherV7 = function() {
+    const name = document.getElementById('t-name')?.value.trim();
+    if (!name) return toast('اكتب اسم المدرس');
+    db.teachers.push({
+      id: 'T' + Date.now(),
+      name,
+      subject: document.getElementById('t-subject')?.value.trim() || '',
+      phone: document.getElementById('t-phone')?.value.trim() || '',
+      share: document.getElementById('t-share')?.value.trim() || ''
+    });
+    document.getElementById('t-name').value = '';
+    logAction('إضافة مدرس: ' + name);
+    saveDB(); toast('تمت إضافة المدرس');
+  };
+  window.deleteTeacherV7 = function(id) {
+    db.teachers = db.teachers.filter(t => t.id !== id);
+    saveDB(); toast('تم حذف المدرس');
+  };
 
-  const sGroupEl = document.getElementById('s-group');
-  if (sGroupEl && !document.getElementById('s-discount-type')) {
-    const row = sGroupEl.closest('.row');
-    if (row) {
-      const dRow = document.createElement('div');
-      dRow.className = 'row';
-      dRow.innerHTML = `
-        <div>
-          <label class="fld-lbl">خصم خاص / منحة (النوع)</label>
-          <select id="s-discount-type">
-            <option value="none">بدون خصم</option>
-            <option value="fixed">مبلغ ثابت (ج.م)</option>
-            <option value="percent">نسبة مئوية (%)</option>
-          </select>
-        </div>
-        <div>
-          <label class="fld-lbl">قيمة الخصم / المنحة</label>
-          <input type="number" id="s-discount-val" value="0" min="0">
-        </div>
-      `;
-      row.after(dRow);
-    }
-  }
+  window.addScheduleV7 = function() {
+    const title = document.getElementById('sch-title')?.value.trim();
+    if (!title) return toast('اكتب اسم المجموعة/المادة');
+    db.schedules.push({
+      id: 'SC' + Date.now(),
+      day: document.getElementById('sch-day')?.value || 'السبت',
+      time: document.getElementById('sch-time')?.value.trim() || '',
+      title,
+      room: document.getElementById('sch-room')?.value.trim() || ''
+    });
+    document.getElementById('sch-title').value = '';
+    saveDB(); toast('تمت إضافة الحصة للجدول');
+  };
+  window.deleteScheduleV7 = function(id) {
+    db.schedules = db.schedules.filter(s => s.id !== id);
+    saveDB(); toast('تم حذف الحصة');
+  };
 
-  if (typeof editStudent === 'function') {
-    const _origEditStudent = editStudent;
-    editStudent = function(id) {
-      _origEditStudent(id);
-      const s = db.students.find(x => x.id === id);
-      if (s) {
-        const dt = document.getElementById('s-discount-type');
-        const dv = document.getElementById('s-discount-val');
-        if (dt) dt.value = (s.discount && s.discount.type) || 'none';
-        if (dv) dv.value = (s.discount && s.discount.value) || 0;
-      }
-    };
-  }
+  window.addBranchV7 = function() {
+    const name = document.getElementById('br-name')?.value.trim();
+    if (!name) return toast('اكتب اسم الفرع');
+    db.branches.push({
+      id: 'BR' + Date.now(),
+      name,
+      addr: document.getElementById('br-addr')?.value.trim() || '',
+      mgr: document.getElementById('br-mgr')?.value.trim() || ''
+    });
+    document.getElementById('br-name').value = '';
+    saveDB(); toast('تمت إضافة الفرع');
+  };
+  window.deleteBranchV7 = function(id) {
+    db.branches = db.branches.filter(b => b.id !== id);
+    saveDB(); toast('تم حذف الفرع');
+  };
 
-  if (typeof saveStudent === 'function') {
-    const _origSaveStudent = saveStudent;
-    saveStudent = function() {
-      const editId = document.getElementById('s-edit-id')?.value;
-      const dType = document.getElementById('s-discount-type')?.value || 'none';
-      const dVal = Number(document.getElementById('s-discount-val')?.value || 0);
-      _origSaveStudent();
-      const target = editId ? db.students.find(x => x.id === editId) : db.students[db.students.length - 1];
-      if (target) {
-        target.discount = { type: dType, value: dVal };
-        saveToIDB(db);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-      }
-    };
-  }
+  window.addHomeworkV7 = function() {
+    const title = document.getElementById('hw-title')?.value.trim();
+    if (!title) return toast('اكتب عنوان الواجب');
+    db.homeworks.unshift({
+      id: 'HW' + Date.now(),
+      groupId: document.getElementById('hw-group')?.value || '',
+      title,
+      due: document.getElementById('hw-due')?.value || todayISO()
+    });
+    document.getElementById('hw-title').value = '';
+    saveDB(); toast('تم نشر الواجب');
+  };
+  window.deleteHomeworkV7 = function(id) {
+    db.homeworks = db.homeworks.filter(h => h.id !== id);
+    saveDB(); toast('تم حذف الواجب');
+  };
 
-  if (typeof startNewMonth === 'function') {
-    const _origStartNewMonth = startNewMonth;
-    startNewMonth = function() {
-      const beforeBalances = db.students.map(s => ({ id: s.id, bal: Number(s.balance || 0) }));
-      _origStartNewMonth();
-      db.students.forEach((s) => {
-        if (s.archived) return;
-        const g = typeof groupObj === 'function' ? groupObj(s.groupId) : null;
-        if (!g || g.billingType === 'session' || !g.fee) return;
-        const prev = beforeBalances.find(b => b.id === s.id)?.bal || 0;
-        const added = Math.max(0, Number(s.balance || 0) - prev);
-        if (added > 0 && s.discount && Number(s.discount.value || 0) > 0) {
-          let disc = 0;
-          if (s.discount.type === 'fixed') disc = Math.min(added, Number(s.discount.value));
-          if (s.discount.type === 'percent') disc = Math.round(added * (Number(s.discount.value) / 100));
-          s.balance = Math.max(0, Number(s.balance || 0) - disc);
-        }
+  window.renderParentPortalV7 = function() {
+    const box = document.getElementById('parent-portal-box');
+    const sel = document.getElementById('par-student-sel');
+    if (!box || !sel) return;
+    const s = db.students.find(x => x.id === sel.value);
+    if (!s) { box.innerHTML = '<p style="color:var(--muted)">لا يوجد طالب محدد</p>'; return; }
+    const attCount = db.attendance.filter(a => a.studentId === s.id && a.status === 'present').length;
+    const paidSum = db.payments.filter(p => p.studentId === s.id).reduce((a,b)=>a+Number(b.amount||0),0);
+    const msg = `متابعة ولي الأمر للطالب ${s.name}: الحضور ${attCount} حصة، المدفوعات ${paidSum} ج، المتأخرات ${s.balance} ج.`;
+    box.innerHTML = `
+      <div class="kpi-mini-grid">
+        <div class="kpi-mini"><span>مرات الحضور</span><strong>${attCount}</strong></div>
+        <div class="kpi-mini"><span>إجمالي المدفوعات</span><strong>${paidSum} ج</strong></div>
+        <div class="kpi-mini"><span>المتأخرات الحالية</span><strong>${s.balance} ج</strong></div>
+        <div class="kpi-mini"><span>الحصص المتبقية</span><strong>${s.remainingSessions || 0}</strong></div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-sm btn-green" onclick="sendWhatsApp('${s.phone}', ${JSON.stringify(msg)})">💬 إرسال ملخص واتساب</button>
+        <button class="btn btn-sm btn-blue" onclick="showReport('${s.id}')">📄 تقرير PDF</button>
+      </div>
+    `;
+  };
+
+  // Sync drawer active item on switchTab
+  if (typeof switchTab === 'function') {
+    const _origSwitch = switchTab;
+    switchTab = function(tab) {
+      _origSwitch(tab);
+      document.querySelectorAll('.drawer-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
       });
-      saveDB();
     };
   }
 
-  const attTab = document.getElementById('tab-attendance');
-  if (attTab && !document.getElementById('medad-v6-sessions-card')) {
-    const sesCard = document.createElement('div');
-    sesCard.className = 'card';
-    sesCard.id = 'medad-v6-sessions-card';
-    sesCard.innerHTML = `
-      <h3>📚 سجل الحصص والمناهج (Sessions Log)</h3>
-      <div class="row">
-        <div><label class="fld-lbl">عنوان الدرس</label><input type="text" id="v6-ses-title" placeholder="مثال: النهايات"></div>
-        <div><label class="fld-lbl">رقم الصفحة</label><input type="text" id="v6-ses-page" placeholder="صـ 14"></div>
-        <div><label class="fld-lbl">الواجب المطلوب</label><input type="text" id="v6-ses-hw" placeholder="حل تمارين 1-10"></div>
-      </div>
-      <button class="btn btn-sm btn-green" onclick="medadAddSessionLog()">+ حفظ سجل الحصة</button>
-      <div id="v6-ses-list" style="margin-top:10px;font-size:0.84rem;"></div>
-    `;
-    attTab.appendChild(sesCard);
-  }
-
-  const settingsTab = document.getElementById('tab-settings');
-  if (settingsTab && !document.getElementById('acc-v6-tools')) {
-    const acc = document.createElement('div');
-    acc.className = 'acc-box';
-    acc.id = 'acc-v6-tools';
-    acc.innerHTML = `
-      <button class="acc-header" onclick="toggleAccordion('acc-v6-tools')">
-        <span>🚀 أدوات V6 (العطلات، الطباعة الحرارية، Excel CSV، IndexedDB)</span>
-        <span class="acc-arrow">▼</span>
-      </button>
-      <div class="acc-body">
-        <div class="row">
-          <div>
-            <label class="fld-lbl">إضافة عطلة رسمية</label>
-            <div style="display:flex;gap:6px;">
-              <input type="date" id="v6-holiday-date">
-              <button class="btn btn-sm" onclick="medadAddHoliday()">إضافة</button>
-            </div>
-          </div>
-          <div>
-            <label class="fld-lbl">وضع الطباعة الحرارية</label>
-            <select id="v6-thermal-mode" onchange="medadSetThermal(this.value)">
-              <option value="none">عادي (A4 / تقرير)</option>
-              <option value="58mm">حراري 58mm</option>
-              <option value="80mm">حراري 80mm</option>
-            </select>
-          </div>
-        </div>
-        <div id="v6-holidays-list" style="margin-bottom:10px;font-size:0.82rem;color:var(--muted);"></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-sm btn-blue" onclick="medadExportCSV('students')">📊 تصدير الطلاب CSV</button>
-          <button class="btn btn-sm btn-blue" onclick="medadExportCSV('payments')">📊 تصدير المدفوعات CSV</button>
-          <button class="btn btn-sm btn-green" onclick="medadManualSync()">🔄 مزامنة IndexedDB الآن</button>
-        </div>
-      </div>
-    `;
-    const footer = document.getElementById('brand-footer');
-    if (footer) settingsTab.insertBefore(acc, footer);
-    else settingsTab.appendChild(acc);
-  }
-
-  window.medadAddSessionLog = function() {
-    const gid = document.getElementById('att-group')?.value || '';
-    const title = document.getElementById('v6-ses-title')?.value.trim() || '';
-    const page = document.getElementById('v6-ses-page')?.value.trim() || '';
-    const hw = document.getElementById('v6-ses-hw')?.value.trim() || '';
-    if (!title) return toast('اكتب عنوان الدرس');
-    db.sessionLogs.unshift({ id: 'SL' + Date.now(), date: todayISO(), groupId: gid, title, page, hw });
-    document.getElementById('v6-ses-title').value = '';
-    saveDB();
-    toast('تم حفظ سجل الحصة');
-  };
-
-  window.medadAddHoliday = function() {
-    const d = document.getElementById('v6-holiday-date')?.value;
-    if (!d) return;
-    if (!db.settings.holidays.includes(d)) db.settings.holidays.push(d);
-    saveDB();
-    toast('تمت إضافة العطلة');
-  };
-
-  window.medadSetThermal = function(mode) {
-    db.settings.thermalWidth = mode;
-    const styleEl = document.getElementById('thermal-print-style');
-    if (!styleEl) return;
-    styleEl.textContent = (mode === '58mm' || mode === '80mm')
-      ? `@media print { @page { size: ${mode} auto; margin: 2mm; } body { width: ${mode}; } }`
-      : '';
-    saveDB();
-  };
-
-  window.medadManualSync = function() {
-    saveToIDB(db);
-    toast('تمت المزامنة مع IndexedDB بنجاح');
-  };
-
-  window.medadExportCSV = function(kind) {
-    let rows = [];
-    if (kind === 'payments') {
-      rows = [['التاريخ', 'الطالب', 'المبلغ', 'الشهر', 'الطريقة']].concat(
-        db.payments.map(p => [
-          p.date,
-          (db.students.find(s => s.id === p.studentId) || {}).name || p.studentId,
-          p.amount, p.month || '', p.method || ''
-        ])
-      );
-    } else {
-      rows = [['الكود', 'الاسم', 'الهاتف', 'المجموعة', 'المتأخرات', 'الحصص المتبقية']].concat(
-        db.students.map(s => [
-          s.qrCode, s.name, s.phone || '', groupName(s.groupId), s.balance || 0, s.remainingSessions || 0
-        ])
-      );
-    }
-    const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-    a.download = `medad-${kind}-${todayISO()}.csv`;
-    a.click();
-    toast('تم تصدير CSV بترميز UTF-8 BOM');
-  };
-
-  if (typeof showReport === 'function') {
-    const _origShowReport = showReport;
-    showReport = function(id) {
-      _origShowReport(id);
-      const s = db.students.find(x => x.id === id);
-      const box = document.getElementById('report-content');
-      if (!s || !box) return;
-      const logs = (db.sessionLogs || []).filter(l => l.groupId === s.groupId).slice(0, 10);
-      if (logs.length) {
-        box.innerHTML += `<h4 style="margin:12px 0 6px;color:var(--accent);">سجل الحصص والمناهج</h4><ul style="padding-right:18px;font-size:0.85rem;">` +
-          logs.map(l => `<li><strong>${l.date}:</strong> ${l.title} ${l.page ? '('+l.page+')' : ''} — ${l.hw || ''}</li>`).join('') + '</ul>';
-      }
-    };
-  }
-
+  // Render Phase 2 sections inside refreshAll
   if (typeof refreshAll === 'function') {
     const _origRefresh = refreshAll;
     refreshAll = function() {
       _origRefresh();
-      const sl = document.getElementById('v6-ses-list');
-      if (sl) {
-        sl.innerHTML = (db.sessionLogs || []).slice(0, 8).map(l =>
-          `<div style="padding:5px 0;border-bottom:1px solid var(--border);">${l.date} — <strong>${l.title}</strong> (${l.page || '-'}) | واجب: ${l.hw || '-'}</div>`
-        ).join('') || '<span style="color:var(--muted);">لا توجد حصص مسجلة</span>';
-      }
-      const hl = document.getElementById('v6-holidays-list');
-      if (hl) hl.textContent = 'العطلات: ' + ((db.settings.holidays || []).join('، ') || 'لا يوجد');
-      const tm = document.getElementById('v6-thermal-mode');
-      if (tm) tm.value = db.settings.thermalWidth || 'none';
+      const tt = document.getElementById('teachers-tbody');
+      if (tt) tt.innerHTML = (db.teachers || []).map(t => `<tr><td><strong>${t.name}</strong></td><td>${t.subject||'-'}</td><td>${t.phone||'-'}</td><td>${t.share||'-'}</td><td><button class="btn btn-sm btn-red" onclick="deleteTeacherV7('${t.id}')">حذف</button></td></tr>`).join('');
 
-      const dash = document.getElementById('tab-dashboard');
-      if (dash && !document.getElementById('v6-holiday-banner')) {
-        const b = document.createElement('div');
-        b.id = 'v6-holiday-banner';
-        b.className = 'card hidden';
-        b.style.padding = '12px 16px';
-        b.innerHTML = '<strong style="color:var(--accent);">🌴 تنبيه: اليوم عطلة رسمية حسب إعدادات مِداد.</strong>';
-        dash.prepend(b);
+      const st = document.getElementById('schedules-tbody');
+      if (st) st.innerHTML = (db.schedules || []).map(s => `<tr><td>${s.day}</td><td>${s.time||'-'}</td><td>${s.title}</td><td>${s.room||'-'}</td><td><button class="btn btn-sm btn-red" onclick="deleteScheduleV7('${s.id}')">حذف</button></td></tr>`).join('');
+
+      const bl = document.getElementById('branches-list');
+      if (bl) bl.innerHTML = (db.branches || []).map(b => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);"><span><strong>${b.name}</strong> — <small style="color:var(--muted)">${b.addr||''} | مسؤول: ${b.mgr||''}</small></span><button class="btn btn-sm btn-red" onclick="deleteBranchV7('${b.id}')">حذف</button></div>`).join('');
+
+      const hwg = document.getElementById('hw-group');
+      if (hwg) hwg.innerHTML = db.groups.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
+      const hwl = document.getElementById('homework-list');
+      if (hwl) hwl.innerHTML = (db.homeworks || []).map(h => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);"><span><strong>${h.title}</strong> — <small style="color:var(--muted)">${groupName(h.groupId)} | تسليم: ${h.due}</small></span><button class="btn btn-sm btn-red" onclick="deleteHomeworkV7('${h.id}')">حذف</button></div>`).join('') || '<p style="color:var(--muted)">لا توجد واجبات منشورة</p>';
+
+      const psel = document.getElementById('par-student-sel');
+      if (psel) {
+        const cur = psel.value;
+        psel.innerHTML = db.students.map(s => `<option value="${s.id}">${s.name} (${s.qrCode})</option>`).join('');
+        if (cur) psel.value = cur;
+        renderParentPortalV7();
       }
-      const hb = document.getElementById('v6-holiday-banner');
-      if (hb) hb.classList.toggle('hidden', !(db.settings.holidays || []).includes(todayISO()));
     };
   }
-
-  if (document.readyState === 'complete' || document.readyState === 'interactive') {
-    setTimeout(hideMedadSplash, 450);
-  } else {
-    document.addEventListener('DOMContentLoaded', () => setTimeout(hideMedadSplash, 450));
-  }
-  window.addEventListener('load', () => setTimeout(hideMedadSplash, 250));
-  window.addEventListener('error', () => setTimeout(hideMedadSplash, 200));
-  window.addEventListener('unhandledrejection', () => setTimeout(hideMedadSplash, 200));
-  setTimeout(hideMedadSplash, 1400);
-
-  window.addEventListener('scroll', () => {
-    const btn = document.getElementById('scroll-top-btn');
-    if (btn) btn.style.display = window.scrollY > 320 ? 'block' : 'none';
-  }, { passive: true });
 })();
 </script>
 
-<script src="./medad-ui.js"></script>
 </body>
 </html>
