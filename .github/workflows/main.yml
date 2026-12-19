@@ -1,74 +1,38 @@
-name: Medad PRO - Android Build
-
+name: Build Medad V7 Android APK
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
-      - master
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
 jobs:
   build:
-    name: Build Android APK
     runs-on: ubuntu-latest
-
-    defaults:
-      run:
-        working-directory: android-wrapper
-
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: android-wrapper/package.json
-
-      - name: Setup Java
-        uses: actions/setup-java@v5
+          node-version: '20'
+      - uses: actions/setup-java@v4
         with:
-          distribution: temurin
+          distribution: 'temurin'
           java-version: '21'
-
-      - name: Check Project Files
+      - name: Prepare Capacitor Android project
         run: |
-          test -f package.json
-          test -f capacitor.config.json
-          test -f ../www/index.html
-          test -f ../www/icon.svg
-          test -f ../www/medad-ui.js
-
-      - name: Install Dependencies
-        run: npm install
-
-      - name: Add Android Platform
-        run: |
-          if [ ! -d android ]; then
-            npx cap add android
+          mkdir -p android-app/www
+          cp -r www/* android-app/www/
+          cd android-app
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "مِداد" "com.brandstore.medad" --web-dir www
+          npx cap add android
+          if [ -f ../android-wrapper/capacitor.config.json ]; then
+            cp ../android-wrapper/capacitor.config.json capacitor.config.json
           fi
-
-      - name: Generate Android and Web Icons
-        run: node generate-icons.cjs
-
-      - name: Sync Capacitor
-        run: npx cap sync android
-
-      - name: Build Debug APK
-        run: |
+          npx cap sync android
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: Medad-PRO-APK
-          path: android-wrapper/android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
+          name: medad-v7-debug-apk
+          path: android-app/android/app/build/outputs/apk/debug/app-debug.apk
