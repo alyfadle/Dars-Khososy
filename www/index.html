@@ -3508,6 +3508,181 @@ refreshAll = function() {
   }, 200);
 })();
 </script>
+<script>
+(function medadFinalPatch() {
+  const DEFAULT_HEADER_TITLE = 'م. علي فضل';
+  const DEFAULT_HEADER_SUB = 'إدارة السناتر والمقار الدراسية';
+
+  function parseCsvLine(line) {
+    const out = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+        else inQ = !inQ;
+      } else if (ch === ',' && !inQ) {
+        out.push(cur.trim()); cur = '';
+      } else cur += ch;
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
+  function ensureHeaderDefaults() {
+    if (!window.db || !db.settings) return;
+    if (!db.settings.teacherName || db.settings.teacherName === 'أ/ علي غصل' || db.settings.teacherName === 'مِداد') {
+      db.settings.teacherName = DEFAULT_HEADER_TITLE;
+    }
+    if (!db.settings.subject || db.settings.subject === 'دروس خصوصية') {
+      db.settings.subject = DEFAULT_HEADER_SUB;
+    }
+  }
+
+  function renderTwoLineHeader() {
+    const hdr = document.getElementById('hdr-teacher');
+    if (!hdr || !window.db || !db.settings) return;
+    const title = db.settings.teacherName || DEFAULT_HEADER_TITLE;
+    const sub = db.settings.subject || DEFAULT_HEADER_SUB;
+    hdr.innerHTML =
+      `<div style="line-height:1.25;font-weight:800;">${escapeHtml(title)}</div>` +
+      `<div style="font-size:0.76rem;color:var(--muted);font-weight:500;margin-top:2px;">${escapeHtml(sub)}</div>`;
+  }
+
+  // تصدير الطلاب CSV
+  window.exportStudentsFile = function() {
+    if (!window.db || !Array.isArray(db.students)) return;
+    const rows = [
+      ['الكود', 'الاسم', 'الهاتف', 'المجموعة', 'المتأخرات', 'الحصص المتبقية', 'الحالة'],
+      ...db.students.map(s => [
+        s.qrCode || '',
+        s.name || '',
+        s.phone || '',
+        typeof groupName === 'function' ? groupName(s.groupId) : (s.groupId || ''),
+        s.balance || 0,
+        s.remainingSessions || 0,
+        s.archived ? 'مؤرشف' : 'نشط'
+      ])
+    ];
+    const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = `medad-students-${todayISO()}.csv`;
+    a.click();
+    if (typeof toast === 'function') toast('تم تصدير ملف الطلاب');
+  };
+
+  // تحميل فورم طلاب جاهز CSV
+  window.downloadStudentsTemplate = function() {
+    const gName = (db.groups && db.groups[0]) ? db.groups[0].name : 'ثالثة ثانوي';
+    const rows = [
+      ['الاسم', 'الهاتف', 'المجموعة', 'المتأخرات', 'الحصص المتبقية'],
+      ['مثال: أحمد علي', '01000000001', gName, '0', '8']
+    ];
+    const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = 'medad-students-template.csv';
+    a.click();
+    if (typeof toast === 'function') toast('تم تحميل فورم الطلاب الجاهز');
+  };
+
+  // استيراد طلاب CSV
+  window.importStudentsFile = function(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      try {
+        const text = String(ev.target.result || '').replace(/^\uFEFF/, '');
+        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        if (lines.length < 2) return toast('الملف فارغ');
+        let added = 0, updated = 0;
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCsvLine(lines[i]);
+          if (!cols[0] || cols[0].startsWith('مثال:')) continue;
+          let qrCode = '', name = '', phone = '', grpName = '', balance = 0, remSess = 0;
+          if (cols.length >= 6 && cols[0].startsWith('STD-')) {
+            [qrCode, name, phone, grpName] = cols;
+            balance = Number(cols[4] || 0); remSess = Number(cols[5] || 0);
+          } else {
+            [name, phone, grpName] = cols;
+            balance = Number(cols[3] || 0); remSess = Number(cols[4] || 0);
+          }
+          let grp = (db.groups || []).find(g => g.name.trim() === (grpName || '').trim());
+          if (!grp && grpName) {
+            grp = { id: 'G' + Date.now() + Math.floor(Math.random()*99), name: grpName, time: '', fee: 0, billingType: 'monthly', sessionsCount: 8, stageId: (db.stages && db.stages[0]) ? db.stages[0].id : 'ST1' };
+            db.groups.push(grp);
+          }
+          const groupId = grp ? grp.id : ((db.groups && db.groups[0]) ? db.groups[0].id : '');
+          const existing = db.students.find(s => (qrCode && s.qrCode === qrCode) || (s.name.trim() === name.trim() && s.phone === (phone || '')));
+          if (existing) {
+            existing.phone = phone || existing.phone;
+            existing.groupId = groupId || existing.groupId;
+            existing.balance = balance;
+            existing.remainingSessions = remSess;
+            updated++;
+          } else {
+            const newQr = qrCode || (typeof generateUniqueQrCode === 'function' ? generateUniqueQrCode() : 'STD-' + (1001 + db.students.length + i));
+            db.students.push({ id: 'S' + Date.now() + '_' + i, qrCode: newQr, name, phone: phone || '', groupId, balance, remainingSessions: remSess, paidMonths: [], archived: false });
+            added++;
+          }
+        }
+        if (typeof logAction === 'function') logAction(`استيراد طلاب: +${added} / تحديث ${updated}`);
+        if (typeof saveDB === 'function') saveDB();
+        if (typeof toast === 'function') toast(`تم الاستيراد: ${added} جديد، ${updated} محدّث`);
+      } catch (_) {
+        if (typeof toast === 'function') toast('تعذر قراءة ملف الطلاب');
+      } finally {
+        e.target.value = '';
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  };
+
+  // إضافة أزرار التصدير/الاستيراد/الفورم داخل قسم الطلاب
+  function injectStudentsButtons() {
+    const tbody = document.getElementById('students-tbody');
+    const card = tbody ? tbody.closest('.card') : null;
+    const toolbar = card ? card.querySelector('div[style*="display:flex"]') : null;
+    if (!toolbar || document.getElementById('std-io-bar')) return;
+
+    const wrap = document.createElement('div');
+    wrap.id = 'std-io-bar';
+    wrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;';
+    wrap.innerHTML = `
+      <button type="button" class="btn btn-sm btn-outline" onclick="exportStudentsFile()">⬇️ تصدير طلاب</button>
+      <label class="btn btn-sm btn-green" style="cursor:pointer;margin:0;">
+        ⬆️ استيراد طلاب
+        <input type="file" accept=".csv,text/csv" class="hidden" onchange="importStudentsFile(event)">
+      </label>
+      <button type="button" class="btn btn-sm btn-outline" onclick="downloadStudentsTemplate()">📄 فورم جاهز</button>
+    `;
+    toolbar.prepend(wrap);
+  }
+
+  // مزامنة الإعدادات والهيدر
+  if (typeof refreshAll === 'function') {
+    const _refreshAll = refreshAll;
+    refreshAll = function() {
+      ensureHeaderDefaults();
+      _refreshAll();
+      renderTwoLineHeader();
+      injectStudentsButtons();
+      const tInp = document.getElementById('set-teacher');
+      const sInp = document.getElementById('set-subject');
+      if (tInp && document.activeElement !== tInp) tInp.value = db.settings.teacherName || DEFAULT_HEADER_TITLE;
+      if (sInp && document.activeElement !== sInp) sInp.value = db.settings.subject || DEFAULT_HEADER_SUB;
+    };
+  }
+
+  setTimeout(() => {
+    ensureHeaderDefaults();
+    renderTwoLineHeader();
+    injectStudentsButtons();
+  }, 150);
+})();
+</script>
 
 </body>
 </html>
