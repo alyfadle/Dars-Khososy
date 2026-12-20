@@ -1545,6 +1545,16 @@ function beep(type='ok') {
   } catch {}
 }
 
+
+function escapeHtml(v) {
+  return String(v ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function toast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.remove('hidden');
@@ -1672,7 +1682,10 @@ function formatTpl(key, vars) {
 function sendWhatsApp(phone, msg) {
   let clean = (phone || '').replace(/\D/g, '');
   if (clean.startsWith('01')) clean = '2' + clean;
-  window.open(`https://wa.me/${clean}?text=${encodeURIComponent(msg)}`, '_blank');
+  const url = clean
+    ? `https://wa.me/${clean}?text=${encodeURIComponent(msg)}`
+    : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
 }
 
 function groupObj(id) { return db.groups.find(x => x.id === id); }
@@ -2225,7 +2238,7 @@ function exportBackup() {
   const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `tutor-pro-v3-backup-${todayISO()}.json`;
+  a.download = `medad-v8.6-backup-${todayISO()}.json`;
   a.click();
   checkBackupReminder();
   toast('تم تصدير النسخة الاحتياطية');
@@ -2863,15 +2876,15 @@ refreshAll = function() {
 </script>
 
 <script>
-// --- مِداد: التنقل بين الصفحات بالسحب يمين وشمال + تأكيد الخروج مرتين ---
-(function initMedadSwipeAndExit() {
+// --- مِداد V8.4: السحب بين التبويبات + حماية رجوع موحدة بدون تكرار ---
+(function initMedadSwipeAndExitV84() {
   const TAB_ORDER = ['dashboard', 'students', 'attendance', 'finance', 'exams', 'settings'];
   let touchStartX = 0;
   let touchStartY = 0;
   let lastExitPress = 0;
 
   function getActiveTabIndex() {
-    const activeBtn = document.querySelector('.nav-btn.active');
+    const activeBtn = document.querySelector('.nav-btn.active') || document.querySelector('.drawer-item.active');
     if (activeBtn && activeBtn.dataset.tab) {
       return TAB_ORDER.indexOf(activeBtn.dataset.tab);
     }
@@ -2880,7 +2893,7 @@ refreshAll = function() {
 
   document.addEventListener('touchstart', function(e) {
     if (!currentRole) return;
-    if (e.target.closest('input, textarea, select, .table-wrap, .modal-bg:not(.hidden), .no-swipe')) return;
+    if (e.target.closest('input, textarea, select, .table-wrap, .modal-bg:not(.hidden), .no-swipe, #side-drawer, #fab-dock')) return;
     touchStartX = e.changedTouches[0].screenX;
     touchStartY = e.changedTouches[0].screenY;
   }, { passive: true });
@@ -2893,46 +2906,47 @@ refreshAll = function() {
     touchStartY = 0;
 
     if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
-
     const currentIdx = getActiveTabIndex();
     if (currentIdx === -1) return;
-
-    // في الواجهة العربية RTL: السحب لليسار يذهب للتبويب التالي، ولليمين للسابق
     const nextIdx = dx < 0 ? currentIdx + 1 : currentIdx - 1;
     if (nextIdx >= 0 && nextIdx < TAB_ORDER.length && typeof switchTab === 'function') {
       switchTab(TAB_ORDER[nextIdx]);
     }
   }, { passive: true });
 
-  // تأكيد الخروج مرتين عند زر/سحبة الرجوع
   try { history.pushState({ medadGuard: true }, '', location.href); } catch {}
   window.addEventListener('popstate', function() {
     try { history.pushState({ medadGuard: true }, '', location.href); } catch {}
 
+    const drawer = document.getElementById('side-drawer');
+    if (drawer && !drawer.classList.contains('hidden') && typeof toggleDrawer === 'function') {
+      toggleDrawer(false);
+      return;
+    }
+    const fabMenu = document.getElementById('fab-menu');
+    if (fabMenu && fabMenu.classList.contains('open') && typeof toggleFabMenu === 'function') {
+      toggleFabMenu(false);
+      return;
+    }
     const openModal = Array.from(document.querySelectorAll('.modal-bg')).find(m => !m.classList.contains('hidden'));
     if (openModal) {
       if (openModal.id === 'qr-modal' && typeof closeQrScanner === 'function') closeQrScanner();
       else openModal.classList.add('hidden');
       return;
     }
-
     const dash = document.getElementById('tab-dashboard');
     if (dash && dash.classList.contains('hidden') && currentRole) {
       switchTab('dashboard');
-      toast('اسحب أو اضغط رجوع مرة أخرى للخروج من مِداد');
       lastExitPress = Date.now();
+      toast('اسحب أو اضغط رجوع مرة أخرى للخروج من مِداد');
       return;
     }
-
     const now = Date.now();
     if (now - lastExitPress < 2400) {
-      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
-        window.Capacitor.Plugins.App.exitApp();
-      } else if (navigator.app && navigator.app.exitApp) {
-        navigator.app.exitApp();
-      } else {
-        toast('تم تأكيد الخروج من مِداد');
-      }
+      const AppPlugin = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+      if (AppPlugin && typeof AppPlugin.exitApp === 'function') AppPlugin.exitApp();
+      else if (navigator.app && navigator.app.exitApp) navigator.app.exitApp();
+      else toast('تم تأكيد الخروج من مِداد');
     } else {
       lastExitPress = now;
       toast('اسحب أو اضغط رجوع مرة أخرى لتأكيد الخروج من مِداد');
@@ -2973,6 +2987,24 @@ refreshAll = function() {
     db.schedules = db.schedules || [];
     db.homeworks = db.homeworks || [];
   }
+
+
+  // IndexedDB recovery fallback if localStorage is empty
+  (async function recoverFromIDBIfNeeded() {
+    try {
+      if (localStorage.getItem(STORAGE_KEY)) return;
+      const idb = await openIDB();
+      const req = idb.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get('latest');
+      req.onsuccess = () => {
+        const snap = req.result && req.result.data;
+        if (snap && snap.students) {
+          db = snap;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+          if (typeof refreshAll === 'function') refreshAll();
+        }
+      };
+    } catch {}
+  })();
 
   // IndexedDB dual-write
   function openIDB() {
@@ -3303,6 +3335,177 @@ refreshAll = function() {
   if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
     window.Capacitor.Plugins.App.addListener('backButton', onBack);
   }
+})();
+</script>
+
+
+<script>
+(function medadV85Polish() {
+  if (typeof editStudent === 'function') {
+    const _editStd = editStudent;
+    editStudent = function(id) {
+      _editStd(id);
+      const formCard = document.getElementById('s-edit-id')?.closest('.card');
+      if (formCard) formCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+  }
+
+  if (typeof addPayment === 'function') {
+    const _addPay = addPayment;
+    addPayment = function() {
+      _addPay();
+      const amtEl = document.getElementById('pay-amount');
+      const sessEl = document.getElementById('pay-add-sessions');
+      if (amtEl) amtEl.value = '';
+      if (sessEl) sessEl.value = '0';
+    };
+  }
+
+  window.exportStudentsCsvV85 = function() {
+    if (!db || !Array.isArray(db.students)) return;
+    const rows = [
+      ['الكود', 'الاسم', 'الهاتف', 'المجموعة', 'المتأخرات', 'الحصص المتبقية', 'الحالة'],
+      ...db.students.map(s => [
+        s.qrCode || '',
+        s.name || '',
+        s.phone || '',
+        typeof groupName === 'function' ? groupName(s.groupId) : (s.groupId || ''),
+        s.balance || 0,
+        s.remainingSessions || 0,
+        s.archived ? 'مؤرشف' : 'نشط'
+      ])
+    ];
+    const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `medad-students-${todayISO()}.csv`;
+    a.click();
+    toast('تم تصدير ملف CSV للطلاب');
+  };
+
+  const backupBody = document.querySelector('#acc-backup .acc-body > div:last-child');
+  if (backupBody && !document.getElementById('btn-export-csv-v85')) {
+    const btn = document.createElement('button');
+    btn.id = 'btn-export-csv-v85';
+    btn.className = 'btn btn-outline';
+    btn.textContent = '📊 تصدير الطلاب CSV';
+    btn.onclick = window.exportStudentsCsvV85;
+    backupBody.appendChild(btn);
+  }
+})();
+</script>
+
+
+<script>
+(function medadV86CsvTools() {
+  function parseCsvLine(line) {
+    const out = [];
+    let cur = '', inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+        else inQuotes = !inQuotes;
+      } else if (ch === ',' && !inQuotes) {
+        out.push(cur.trim()); cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
+  window.downloadStudentsTemplateCsv = function() {
+    const gName = (db.groups && db.groups[0]) ? db.groups[0].name : 'ثالثة ثانوي';
+    const rows = [
+      ['الاسم', 'الهاتف', 'المجموعة', 'المتأخرات', 'الحصص المتبقية'],
+      ['مثال: أحمد علي محمد', '01000000001', gName, '0', '8'],
+      ['مثال: سارة خالد حسن', '01000000002', gName, '200', '0']
+    ];
+    const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = 'medad-students-template.csv';
+    a.click();
+    if (typeof toast === 'function') toast('تم تحميل فورم الطلاب الجاهز (CSV)');
+  };
+
+  window.importStudentsCsv = function(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      try {
+        const text = String(ev.target.result || '').replace(/^\uFEFF/, '');
+        const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+        if (lines.length < 2) return toast('الملف فارغ أو لا يحتوي على صفوف بيانات');
+        let added = 0, updated = 0;
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCsvLine(lines[i]);
+          if (!cols[0] || cols[0].startsWith('مثال:')) continue;
+          let qrCode = '', name = '', phone = '', grpName = '', balance = 0, remSess = 0;
+          if (cols.length >= 6 && cols[0].startsWith('STD-')) {
+            [qrCode, name, phone, grpName] = cols;
+            balance = Number(cols[4] || 0); remSess = Number(cols[5] || 0);
+          } else {
+            [name, phone, grpName] = cols;
+            balance = Number(cols[3] || 0); remSess = Number(cols[4] || 0);
+          }
+          let grp = (db.groups || []).find(g => g.name.trim() === (grpName || '').trim());
+          if (!grp && grpName) {
+            grp = { id: 'G' + Date.now() + Math.floor(Math.random()*99), name: grpName, time: '', fee: 0, billingType: 'monthly', sessionsCount: 8, stageId: (db.stages && db.stages[0] ? db.stages[0].id : 'ST1') };
+            db.groups.push(grp);
+          }
+          const groupId = grp ? grp.id : ((db.groups && db.groups[0]) ? db.groups[0].id : '');
+          const existing = db.students.find(s => (qrCode && s.qrCode === qrCode) || (s.name.trim() === name.trim() && s.phone === (phone || '')));
+          if (existing) {
+            existing.phone = phone || existing.phone;
+            existing.groupId = groupId || existing.groupId;
+            existing.balance = balance;
+            existing.remainingSessions = remSess;
+            updated++;
+          } else {
+            const newQr = qrCode || (typeof generateUniqueQrCode === 'function' ? generateUniqueQrCode() : 'STD-' + (1001 + db.students.length + i));
+            db.students.push({ id: 'S' + Date.now() + '_' + i, qrCode: newQr, name, phone: phone || '', groupId, balance, remainingSessions: remSess, paidMonths: [], archived: false });
+            added++;
+          }
+        }
+        if (typeof logAction === 'function') logAction(`استيراد طلاب CSV: إضافة ${added}، تحديث ${updated}`);
+        if (typeof saveDB === 'function') saveDB();
+        if (typeof toast === 'function') toast(`تم الاستيراد: ${added} طالب جديد، ${updated} تم تحديثهم`);
+      } catch (err) {
+        if (typeof toast === 'function') toast('حدث خطأ أثناء قراءة ملف CSV');
+      } finally {
+        e.target.value = '';
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  };
+
+  setTimeout(function injectCsvButtons() {
+    const backupBody = document.querySelector('#acc-backup .acc-body > div:last-child');
+    if (backupBody && !document.getElementById('btn-template-csv-v86')) {
+      const tplBtn = document.createElement('button');
+      tplBtn.id = 'btn-template-csv-v86';
+      tplBtn.className = 'btn btn-outline';
+      tplBtn.textContent = '📄 تحميل فورم جاهز (CSV)';
+      tplBtn.onclick = window.downloadStudentsTemplateCsv;
+      backupBody.appendChild(tplBtn);
+
+      const impLbl = document.createElement('label');
+      impLbl.id = 'lbl-import-csv-v86';
+      impLbl.className = 'btn btn-green';
+      impLbl.style.cursor = 'pointer';
+      impLbl.textContent = '📥 استيراد طلاب (CSV)';
+      const inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = '.csv,text/csv'; inp.className = 'hidden';
+      inp.onchange = window.importStudentsCsv;
+      impLbl.appendChild(inp);
+      backupBody.appendChild(impLbl);
+    }
+  }, 200);
 })();
 </script>
 
